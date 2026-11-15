@@ -34,9 +34,20 @@ export interface Supplier {
   status: 'active' | 'frozen';
 }
 
+/** What the check saw in the request. Bank details: last 4 + country only. */
+export interface CheckFacts {
+  senderEmail: string | null;
+  replyToEmail: string | null;
+  newAccountLast4: string | null;
+  newBankCountry: string | null;
+  newPhone: string | null;
+}
+
 export interface Check {
   issueKey: string;
   supplierId: string | null;
+  supplierName: string | null;
+  facts: CheckFacts;
   verdict: Verdict;
   reasons: string[];
   state: CheckState;

@@ -35,3 +35,13 @@ export async function listRequestTypes(serviceDeskId: string): Promise<RequestTy
   const body = await getJson<{ values: RequestType[] }>(res);
   return body.values.map(({ id, name }) => ({ id, name }));
 }
+
+/** The JSM request type of an issue (null if it isn't a JSM request). asApp: used by the trigger. */
+export async function getRequestTypeId(issueKey: string): Promise<string | null> {
+  const res = await api.asApp().requestJira(route`/rest/servicedeskapi/request/${issueKey}`, {
+    headers: { Accept: 'application/json' },
+  });
+  if (res.status === 404) return null;
+  const body = await getJson<{ requestTypeId?: string }>(res);
+  return body.requestTypeId ?? null;
+}

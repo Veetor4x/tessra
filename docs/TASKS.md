@@ -3,7 +3,7 @@
 Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` to do.
 
 ## Status
-- **Today:** Nov 15 (Phase 0 done; setup page built a day early)
+- **Today:** Nov 15. Ahead of plan: setup page done (Nov 16–19 block) and rules + trigger built (Nov 20–24 block); trigger needs a live test on the site.
 - **Next MVP checkpoint:** Dec 5 (full demo path works end to end)
 - **Behind schedule?** No.
 
@@ -24,9 +24,11 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 - [x] "Load demo data" seed (Northwind + Brightline; turns Demo mode on; auto-picks project/space if the site has only one)
 
 ### Nov 20–24: rules + trigger
-- [ ] Rules engine (pure TS) + Vitest tests: domain, iban, timing, contacts, frequency, engine
-- [ ] Trigger on issue created (chosen project + request type)
-- [ ] Verdict 🔴/🟡/🟢 + max 3 reasons stored; label `tessra-hold`; short comment
+- [x] Rules engine (pure TS) + Vitest tests: domain, iban, timing, contacts, frequency, engine, plus `parse.ts` (From/Reply-To, IBAN/account/SWIFT/phone, supplier match) — 77 tests
+- [~] Trigger on issue created (chosen project + request type) — deployed; live test on the site pending
+- [~] Verdict 🔴/🟡/🟢 + max 3 reasons stored; label `tessra-hold`; short **internal** comment (JSM REST comments are public by default) — deployed; live test pending
+- [ ] "Load demo data" also creates the two demo requests (Northwind scam + Brightline legit) so the demo needs no typing
+- [ ] Contact-change requests (new phone/email only, no bank details) are not caught yet; decide: catch them too, or keep scope to bank changes
 
 ### Nov 25–Dec 1: Tessra card
 - [ ] Issue panel (Custom UI React): verdict, reasons, masked bank details (last 4)
@@ -67,7 +69,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ## MVP features (section 3)
 ### MUST
 1. [x] Setup page
-2. [ ] Catch + Check (trigger + rules engine)
+2. [~] Catch + Check (trigger + rules engine) — built, live test pending
 3. [ ] Tessra card
 4. [ ] Audit log + Proof pack
 5. [ ] Rovo agent + actions + skill
@@ -91,6 +93,7 @@ Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph,
 - Card, trigger, Rovo actions: skeleton stubs only (return placeholder data).
 
 ## Risks (section 13)
+- Trigger events can take up to ~3 minutes to arrive; demo script must allow for it (or the card can offer "Check now").
 - Demo request issues not created yet (part of Catch + Check / demo seed follow-up).
 - Rovo not enabled on judges' sites → core works without it.
 - Eligibility (Nigeria) → confirm by email with Devpost/Atlassian.
