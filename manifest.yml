@@ -6,13 +6,12 @@ app:
     name: nodejs22.x
 
 modules:
-  # MUST 1: setup page (UI Kit). useAsConfig = "Configure" button in Manage apps.
+  # MUST 1: setup page (UI Kit). Shows as "Tessra setup" under Apps in the Jira admin settings sidebar.
   jira:adminPage:
     - key: tessra-setup
       resource: admin
       render: native
       title: Tessra setup
-      useAsConfig: true
       resolver:
         function: admin-resolver
 

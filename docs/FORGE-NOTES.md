@@ -2,7 +2,7 @@
 
 | Module | Confirmed name | Notes |
 |---|---|---|
-| Setup page | `jira:adminPage` | UI Kit via `render: native`. `useAsConfig: true` adds a "Configure" button in Manage apps. Needs `title`, `resource`, `resolver.function`. |
+| Setup page | `jira:adminPage` | UI Kit via `render: native`. Needs `title`, `resource`, `resolver.function`. **No `useAsConfig`**: with it the page moves to `/jira/settings/apps/configure/{appId}/{envId}`, gets no sidebar entry, and only opens from a Configure button that the new "Connected apps" screen no longer shows. Without it: sidebar item under Apps, URL `/jira/settings/apps/{appId}/{envId}`. |
 | Card | `jira:issuePanel` | Custom UI via `resource` → `static/card/build`. `title` + `icon` required. New issue view only. |
 | Catch | `trigger` + event `avi:jira:created:issue` | Uses `function` + `events` (required). `filter` needs ≥1 of `appIsLicensed` / `ignoreSelf` / `expression`. Scope `read:jira-work`. Events can take up to 3 min. |
 | Agent | `rovo:agent` | `name` ≤ 30 chars, `prompt` can be `resource:<key>;<path>`. `actions` = action keys, `skills` = rovo:skill keys. |
