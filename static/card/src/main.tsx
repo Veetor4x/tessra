@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { invoke, rovo, view } from '@forge/bridge';
+import { invoke, rovo, router, view } from '@forge/bridge';
 import './styles.css';
 
 // MUST 3: the Tessra card (functional first; motion comes in polish).
@@ -65,12 +65,37 @@ function country(code: string | null | undefined): string {
 const time = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString(undefined, { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) : '';
 
+/** Runs a bridge call with a timeout: some host calls never resolve instead of failing. */
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`no response after ${ms / 1000}s`)), ms)),
+  ]);
+}
+
 function App() {
   const [data, setData] = useState<CardView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmScam, setConfirmScam] = useState(false);
   const [rovoHint, setRovoHint] = useState<string | null>(null);
+  // Status for "open" buttons: what is happening, or why it failed (always visible).
+  const [linkNote, setLinkNote] = useState<{ tone: 'info' | 'error'; text: string } | null>(null);
+
+  /** Open a URL from the sandboxed iframe via the Forge router. Never fails silently. */
+  const openUrl = async (url: string, what: string) => {
+    setLinkNote({ tone: 'info', text: `Opening ${what}…` });
+    try {
+      await withTimeout(router.open(url), 5000);
+      setLinkNote(null);
+    } catch (e) {
+      console.error(`Tessra: router.open failed for ${what}`, e);
+      setLinkNote({
+        tone: 'error',
+        text: `Could not open ${what} (${(e as Error).message}). Copy the link above into a new tab.`,
+      });
+    }
+  };
 
   const run = async (key: string, payload?: Record<string, unknown>) => {
     setBusy(true);
@@ -187,10 +212,16 @@ function App() {
   }
 
   if (check && resolved) {
-    action = check.proofPackUrl ? (
-      <a className="btn btn-primary" href={check.proofPackUrl} target="_blank" rel="noreferrer">
-        Open the proof pack
-      </a>
+    const url = check.proofPackUrl;
+    action = url ? (
+      <div className="stack">
+        <button className="btn btn-primary" onClick={() => openUrl(url, 'the proof pack')}>
+          Open the proof pack
+        </button>
+        <p className="small muted">
+          Link: <span className="selectable">{url}</span>
+        </p>
+      </div>
     ) : data.proofSpace ? (
       <button className="btn btn-primary" disabled={busy} onClick={() => run('createProofPack')}>
         Get the proof pack
@@ -213,6 +244,11 @@ function App() {
         <h2>{headline}</h2>
         {sub && <p>{sub}</p>}
         {action}
+        {linkNote && (
+          <p className={linkNote.tone === 'error' ? 'error' : 'muted small'} role={linkNote.tone === 'error' ? 'alert' : undefined}>
+            {linkNote.text}
+          </p>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}
@@ -225,26 +261,34 @@ function App() {
           <button
             className="btn btn-link"
             onClick={async () => {
-              setRovoHint(null);
+              setRovoHint('Opening Rovo chat…');
               try {
-                await rovo.open({
-                  type: 'forge',
-                  agentKey: 'tessra-agent',
-                  agentName: 'Tessra',
-                  prompt: `Why was ${data.issueKey} flagged? Answer in 2 short sentences.`,
-                });
+                await withTimeout(
+                  rovo.open({
+                    type: 'forge',
+                    agentKey: 'tessra-agent',
+                    agentName: 'Tessra',
+                    prompt: `Why was ${data.issueKey} flagged? Answer in 2 short sentences.`,
+                  }),
+                  5000,
+                );
+                setRovoHint(null);
               } catch (e) {
-                // Rovo is optional: off on this site, or not available here. Point to the manual path.
-                console.info('Tessra: rovo.open failed', e);
+                // Rovo is optional: off on this site, or not reachable from this panel. Show the manual path.
+                console.error('Tessra: rovo.open failed', e);
                 setRovoHint(
-                  `Rovo chat could not open from here. If your site has Rovo: open Chat in the top bar, pick the Tessra agent, and ask "Why was ${data.issueKey} flagged?"`,
+                  `Rovo chat did not open (${(e as Error).message}). Open Chat in the top bar, pick the Tessra agent, and ask "Why was ${data.issueKey} flagged?"`,
                 );
               }
             }}
           >
             ✨ Ask Tessra why
           </button>
-          {rovoHint && <p className="muted small">{rovoHint}</p>}
+          {rovoHint && (
+            <p className={rovoHint.startsWith('Opening') ? 'muted small' : 'error small'} role="status">
+              {rovoHint}
+            </p>
+          )}
         </div>
       )}
 
