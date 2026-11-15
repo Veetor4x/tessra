@@ -1,0 +1,92 @@
+# Tessra: Tasks
+
+Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` to do.
+
+## Status
+- **Today:** Nov 15 (Phase 0)
+- **Next MVP checkpoint:** Dec 5 (full demo path works end to end)
+- **Behind schedule?** No.
+
+## Build plan (section 8)
+### Nov 15: Phase 0 + skeleton
+- [x] Node 22 + Forge CLI installed (cloud session)
+- [ ] `forge whoami` works (BLOCKED: Atlassian returns 401 for FORGE_EMAIL / FORGE_API_TOKEN)
+- [ ] Developer site provisioned (by hand, in the browser)
+- [x] Repo + CLAUDE.md + docs/TASKS.md
+- [x] Forge module names + scopes verified against the docs (see `docs/FORGE-NOTES.md`)
+- [x] Forge skeleton (TypeScript, section 7 structure)
+- [ ] `forge register` + `forge deploy` (development) + `forge install` on the dev site
+
+### Nov 16–19: setup page + suppliers
+- [ ] Setup page (`jira:adminPage`, UI Kit): JSM project + request type, Confluence space, mode, Demo mode toggle
+- [ ] Supplier storage (KVS)
+- [ ] CSV import
+- [ ] "Load demo data" seed (turns Demo mode on)
+
+### Nov 20–24: rules + trigger
+- [ ] Rules engine (pure TS) + Vitest tests: domain, iban, timing, contacts, frequency, engine
+- [ ] Trigger on issue created (chosen project + request type)
+- [ ] Verdict 🔴/🟡/🟢 + max 3 reasons stored; label `tessra-hold`; short comment
+
+### Nov 25–Dec 1: Tessra card
+- [ ] Issue panel (Custom UI React): verdict, reasons, masked bank details (last 4)
+- [ ] Callback step + call script + outcome buttons
+- [ ] Second approver + separation of duties (server-side; Demo mode bypass)
+- [ ] Scam → supplier Frozen + win message; cleared → 🟢 Matched
+- [ ] Audit log on every action
+- **Cut rule:** if the card isn't working by Dec 1, drop all motion except the halves click and skip NICE 3–6.
+
+### Dec 2–5: proof pack
+- [ ] One-click Confluence proof pack page
+- [ ] **MVP CHECKPOINT Dec 5**
+
+### Dec 6–8: Rovo
+- [ ] `rovo:agent` Tessra + actions `get-risk-report`, `get-supplier-history`, `explain-flag`
+- [ ] `rovo:skill` bank-change verification playbook
+- [ ] "Ask Tessra why" (2 sentences)
+- [ ] `rovo:mcp` (NICE 1)
+
+### Dec 9–11: polish + NICE
+- [ ] Motion + copy polish (respect `prefers-reduced-motion`)
+- [ ] Payment-run check (NICE 2)
+- [ ] Queue page + "Protected this quarter" counter (NICE 3)
+- [ ] Lock it down mode (NICE 4)
+- [ ] Parse forwarded emails (NICE 5)
+
+### Dec 12–22
+- [ ] Dec 12: install test on a SECOND fresh dev site via the install link
+- [ ] Dec 13–14: feature freeze, README + setup instructions
+- [ ] Dec 15–20: bug fixes only
+- [ ] Dec 21: submit (Dec 22 = buffer)
+
+## MVP features (section 3)
+### MUST
+1. [ ] Setup page
+2. [ ] Catch + Check (trigger + rules engine)
+3. [ ] Tessra card
+4. [ ] Audit log + Proof pack
+5. [ ] Rovo agent + actions + skill
+
+### NICE (in order, only after MUST)
+1. [ ] `rovo:mcp`
+2. [ ] Payment-run check
+3. [ ] Queue/project page + counter
+4. [ ] Lock it down mode
+5. [ ] Parse forwarded emails
+6. [ ] Marketing landing page (optional)
+
+### CUT
+Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph, Marketplace, ERP connectors, dismissal-based tuning, Forge LLMs.
+
+## Mocked
+- `manifest.yml` `app.id` is a placeholder until `forge register` runs (needs working Forge auth).
+- Setup page "Lock it down" mode is saved but behaves like "Check with me" (stub until NICE 4).
+- Card, trigger, Rovo actions: skeleton stubs only (return placeholder data).
+
+## Risks (section 13)
+- **Forge auth failing in cloud session** (401 on API token) → user regenerates a classic API token. *(new, Nov 15)*
+- Rovo not enabled on judges' sites → core works without it.
+- Eligibility (Nigeria) → confirm by email with Devpost/Atlassian.
+- Install link fails on a fresh site → Dec 12 second-site test.
+- Scope creep → cut rule above.
+- Preview modules (`rovo:skill`, `rovo:mcp`) change → low risk; re-check docs before Dec 6.
