@@ -1,0 +1,28 @@
+{
+  "name": "tessra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tessra stops vendor bank-detail-change fraud inside Jira Service Management.",
+  "license": "MIT",
+  "scripts": {
+    "build:card": "npm --prefix static/card run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "forge lint",
+    "deploy": "npm run build:card && forge deploy -e development"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.0",
+    "@forge/bridge": "^7.3.0",
+    "@forge/kvs": "^2.1.2",
+    "@forge/react": "^12.5.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.0"
+  }
+}

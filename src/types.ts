@@ -1,0 +1,54 @@
+// Shared types (data model: CLAUDE.md section 6).
+
+export type Mode = 'check' | 'lockdown';
+export type Verdict = 'red' | 'amber' | 'green';
+export type CheckState = 'held' | 'awaiting_approval' | 'matched' | 'scam';
+
+export interface Settings {
+  projectKey: string | null;
+  requestTypeId: string | null;
+  confluenceSpaceKey: string | null;
+  mode: Mode;
+  demoMode: boolean;
+}
+
+export interface BankRecord {
+  ibanLast4: string;
+  country: string;
+  since: string; // ISO date
+}
+
+export interface Supplier {
+  id: string;
+  name: string;
+  domain: string;
+  country: string;
+  phoneOnFile: string;
+  emailOnFile: string;
+  contactChangedAt: string | null;
+  bankHistory: BankRecord[];
+  nextPaymentDate: string | null;
+  nextPaymentAmount: number | null;
+  currency: string;
+  status: 'active' | 'frozen';
+}
+
+export interface Check {
+  issueKey: string;
+  supplierId: string | null;
+  verdict: Verdict;
+  reasons: string[];
+  state: CheckState;
+  requesterId: string | null;
+  callerId: string | null;
+  approverId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuditEntry {
+  actorId: string;
+  action: string;
+  detail: string;
+  at: string;
+}
