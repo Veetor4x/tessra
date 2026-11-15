@@ -24,7 +24,7 @@ html[data-color-mode='dark'] {
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; }
-.card { padding: 12px; display: grid; gap: 12px; }
+.card { padding: 8px 4px; display: grid; gap: 10px; }
 h2 { font-size: 15px; margin: 0 0 4px; }
 h3 { font-size: 14px; margin: 8px 0 4px; }
 p { margin: 0; }
@@ -41,36 +41,39 @@ ul, ol { margin: 4px 0 0; padding-left: 20px; }
 .pill-amber { color: var(--amber); background: var(--amber-bg); }
 .pill-green { color: var(--green); background: var(--green-bg); }
 
-.banner { font-size: 12px; padding: 6px 8px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); }
-.error { padding: 8px; border-radius: 6px; background: var(--red-bg); color: var(--red); }
+.demo { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: var(--amber-bg); color: var(--amber); }
+.pill-neutral { color: var(--muted); background: var(--btn); }
+.error { margin-top: 8px; padding: 8px; border-radius: 6px; background: var(--red-bg); color: var(--red); }
 
-.verdict { padding: 10px 12px; border-radius: 8px; border-left: 4px solid; }
-.verdict-red { background: var(--red-bg); border-color: var(--red); }
-.verdict-amber { background: var(--amber-bg); border-color: var(--amber); }
-.verdict-green { background: var(--green-bg); border-color: var(--green); }
-.s-matched .verdict, .s-scam .verdict { opacity: 0.75; }
+/* The top: always visible, one action. */
+.hero { padding: 12px; border-radius: 8px; border-left: 4px solid var(--line); display: grid; gap: 8px; background: var(--btn); }
+.hero h2 { font-size: 16px; margin: 0; }
+.hero-red { background: var(--red-bg); border-color: var(--red); }
+.hero-red h2 { color: var(--red); }
+.hero-amber { background: var(--amber-bg); border-color: var(--amber); }
+.hero-amber h2 { color: var(--amber); }
+.hero-green { background: var(--green-bg); border-color: var(--green); }
+.hero-green h2 { color: var(--green); }
+.nowrap { white-space: nowrap; }
 
-.outcome { padding: 12px; border-radius: 8px; }
-.outcome-scam { background: var(--red-bg); }
-.outcome-matched { background: var(--green-bg); }
-.outcome-scam h2 { color: var(--red); }
-.outcome-matched h2 { color: var(--green); }
-
-.bank { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.bank div { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.phone { font-size: 15px; }
+/* Everything else: collapsible. */
+.more { display: grid; gap: 2px; }
+details { border-top: 1px solid var(--line); padding: 6px 0; }
+summary { cursor: pointer; font-weight: 600; }
+details ul, details ol { margin-top: 6px; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 6px 0 0; }
+.facts dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.facts dd { margin: 0; }
+.log li { font-size: 12px; }
 
 .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.confirm { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .btn { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--btn); color: var(--ink); cursor: pointer; }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-.btn:focus-visible { outline: 2px solid #c2410c; outline-offset: 2px; }
-.btn-good { background: var(--green); border-color: var(--green); color: #fff; }
+.btn:focus-visible, summary:focus-visible { outline: 2px solid #c2410c; outline-offset: 2px; }
+.btn-primary { background: var(--ink); border-color: var(--ink); color: var(--paper); justify-self: start; }
+.btn-good { background: var(--green); border-color: var(--green); color: #fff; justify-self: start; }
 .btn-bad { background: var(--red); border-color: var(--red); color: #fff; }
 html[data-color-mode='dark'] .btn-good, html[data-color-mode='dark'] .btn-bad { color: #111; }
-
-.log summary { cursor: pointer; color: var(--muted); }
-.log li { font-size: 12px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .logo path { transition: transform 200ms ease; }

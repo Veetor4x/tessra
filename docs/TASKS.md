@@ -27,11 +27,11 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 - [x] Rules engine (pure TS) + Vitest tests: domain, iban, timing, contacts, frequency, engine, plus `parse.ts` (From/Reply-To, IBAN/account/SWIFT/phone, supplier match) — 77 tests
 - [x] Trigger on issue created (chosen project + request type) — verified on FHD-1 (~2 min)
 - [~] Verdict 🔴/🟡/🟢 + max 3 reasons stored; label `tessra-hold`; short **internal** comment (JSM REST comments are public by default) — verified; comment hidden from the customer. Label is set but JSM's issue view only shows fields in the request type's layout, so the card shows the hold state itself
-- [x] "Load demo data" also creates the two demo requests (Northwind scam + Brightline legit) via the JSM API (asUser, new scope `write:servicedesk-request`) — live test pending
+- [x] "Load demo data" also creates the two demo requests (Northwind scam + Brightline legit) via the JSM API (asUser, new scope `write:servicedesk-request`) and checked immediately
 - [ ] Contact-change requests (new phone/email only, no bank details) are not caught yet; decide: catch them too, or keep scope to bank changes
 
 ### Nov 25–Dec 1: Tessra card
-- [x] Issue panel (Custom UI React): verdict, reasons, masked bank details (last 4), next payment, hold state pill (the card shows the hold since JSM layouts may hide labels) — deployed, click-through pending
+- [x] Issue panel (Custom UI React): verdict, reasons, masked bank details (last 4), next payment, hold state pill (the card shows the hold since JSM layouts may hide labels) — verified on the site
 - [x] Callback step + number on file + call script + outcome buttons ("never asked" asks to confirm first)
 - [x] Second approver + separation of duties (server-side, pure + tested; Demo mode bypass; frozen suppliers can't be approved)
 - [x] Scam → supplier Frozen + win message + label `tessra-scam`; cleared → 🟢 Matched (who/when), new bank added to supplier history, label `tessra-matched`; internal outcome comments
@@ -72,7 +72,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ### MUST
 1. [x] Setup page
 2. [x] Catch + Check (trigger + rules engine)
-3. [~] Tessra card — functional, deployed; site click-through pending; motion in polish
+3. [x] Tessra card — verified on the site (FHD-2 scam, FHD-3 matched); layout reworked; motion in polish
 4. [ ] Audit log + Proof pack
 5. [ ] Rovo agent + actions + skill
 
@@ -88,6 +88,9 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph, Marketplace, ERP connectors, dismissal-based tuning, Forge LLMs.
 
 ## Fixed bugs
+- Nov 15: Trigger skipped requests created by Load demo data (FHD-2, FHD-3: no trigger logs; only manual checks). Cause: trigger `filter.ignoreSelf: true` drops events caused by the app, and demo requests are created through the app. Fix: `ignoreSelf: false` (no loop: only "created" events, Tessra never creates issues there) + demo requests are checked right after creation.
+- Nov 15: Card said "Nothing suspicious today" on requests that were never checked. Now: auto-check when the card opens in the watched project; "Not checked yet" + button otherwise; "Nothing suspicious" only after a real check found no bank details.
+- Nov 15: Card was a fixed-height box with inner scrolling (`viewportSize: medium`). Removed so the panel grows with content. New layout: badge + headline + ONE next action on top; reasons / call script / account details / activity collapsible; resolved requests collapse the original check.
 - Nov 15: Confluence space dropdown empty. Cause: `type=global` filter; new spaces are `knowledge_base` / `collaboration` / `personal`. Now lists all current spaces (paged), personal last; empty or failed lookups show an error box.
 
 ## Mocked

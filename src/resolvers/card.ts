@@ -39,8 +39,14 @@ async function safe<T>(fn: () => Promise<T>): Promise<T | { error: string }> {
 const paymentAmount = (s: Supplier | undefined) =>
   s?.nextPaymentAmount != null ? money(s.nextPaymentAmount, s.currency) : null;
 
+/**
+ * `checked` tells "not checked yet" apart from "checked, no bank details" (clean).
+ * Never show "nothing suspicious" for a request that was not checked.
+ */
+type Scan = 'checked' | 'clean' | 'not_checked';
+
 /** Everything the card shows. Bank details are last 4 only. */
-async function view(issueKey: string, me: string, check: Check | null) {
+async function view(issueKey: string, me: string, check: Check | null, scan: Scan = check ? 'checked' : 'not_checked') {
   const settings = await getSettings();
   const supplier = check?.supplierId ? await getSupplier(check.supplierId) : undefined;
   const current = supplier?.bankHistory[supplier.bankHistory.length - 1];
@@ -50,6 +56,8 @@ async function view(issueKey: string, me: string, check: Check | null) {
   return {
     issueKey,
     me,
+    scan,
+    watched: Boolean(settings.projectKey && issueKey.startsWith(`${settings.projectKey}-`)),
     demoMode: settings.demoMode,
     check,
     supplier: supplier
@@ -73,7 +81,20 @@ async function view(issueKey: string, me: string, check: Check | null) {
 resolver.define('getCard', async ({ context }) =>
   safe(async () => {
     const { issueKey, me } = who(context as Ctx);
-    return view(issueKey, me, (await getCheck(issueKey)) ?? null);
+    const existing = await getCheck(issueKey);
+    if (existing) return view(issueKey, me, existing);
+    // Not checked yet (trigger late or missed): in the watched project, check it now.
+    const settings = await getSettings();
+    if (!settings.projectKey || !issueKey.startsWith(`${settings.projectKey}-`)) {
+      return view(issueKey, me, null, 'not_checked');
+    }
+    try {
+      const check = await runCheck(issueKey);
+      return view(issueKey, me, check, check ? 'checked' : 'clean');
+    } catch (e) {
+      console.error(`Tessra: auto-check of ${issueKey} failed`, e);
+      return view(issueKey, me, null, 'not_checked');
+    }
   }),
 );
 
@@ -82,8 +103,7 @@ resolver.define('checkNow', async ({ context }) =>
   safe(async () => {
     const { issueKey, me } = who(context as Ctx);
     const check = await runCheck(issueKey);
-    if (!check) throw new WorkflowError('No bank details found in this request, so there is nothing to check.');
-    return view(issueKey, me, check);
+    return view(issueKey, me, check, check ? 'checked' : 'clean');
   }),
 );
 

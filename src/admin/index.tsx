@@ -107,7 +107,7 @@ const App = () => {
     } else {
       setNotice({
         appearance: 'success',
-        text: `${base} Created demo requests ${res.requestKeys.join(' and ')}. Tessra checks them within about 3 minutes.`,
+        text: `${base} Created demo requests ${res.requestKeys.join(' and ')}. Both are already checked: open them to see the Tessra card.`,
       });
     }
     await load();

@@ -21,7 +21,6 @@ modules:
       resource: card
       title: Tessra
       icon: resource:card;tessra.svg
-      viewportSize: medium
       resolver:
         function: card-resolver
 
@@ -32,7 +31,9 @@ modules:
       events:
         - avi:jira:created:issue
       filter:
-        ignoreSelf: true
+        # false: requests created by Tessra itself (Load demo data) must be checked too.
+        # No loop risk: this only fires on "created", and Tessra never creates issues here.
+        ignoreSelf: false
 
   # MUST 5: Rovo (optional layer; the core works without it).
   rovo:agent:

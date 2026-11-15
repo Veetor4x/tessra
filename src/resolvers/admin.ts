@@ -7,6 +7,7 @@ import { appendAudit, listAudit } from '../storage/audit';
 import { createRequest, listRequestTypes, listServiceDesks } from '../atlassian/servicedesk';
 import { listSpaces } from '../atlassian/confluence';
 import { demoRequests, demoSuppliers } from '../demo/seed';
+import { runCheck, tryStep } from '../triggers/runCheck';
 
 // MUST 1: setup page resolvers. jira:adminPage is only shown to Jira admins.
 // Every change is written to the audit log under scope "settings".
@@ -157,6 +158,13 @@ resolver.define('loadDemoData', async ({ context }) =>
     let requestError: string | null = null;
     try {
       requestKeys = await createDemoRequests(settings.projectKey, settings.requestTypeId);
+      // Check them now instead of waiting for the trigger (which may take minutes).
+      // runCheck is idempotent, so the trigger arriving later changes nothing.
+      for (const key of requestKeys) {
+        await tryStep(`check ${key}`, async () => {
+          await runCheck(key);
+        });
+      }
     } catch (e) {
       console.error('Demo requests failed', e);
       requestError = (e as Error).message;

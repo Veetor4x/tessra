@@ -11,6 +11,8 @@ type State = 'held' | 'awaiting_approval' | 'matched' | 'scam';
 interface CardView {
   issueKey: string;
   me: string;
+  scan: 'checked' | 'clean' | 'not_checked';
+  watched: boolean;
   demoMode: boolean;
   check: null | {
     supplierName: string | null;
@@ -40,6 +42,7 @@ interface CardView {
 }
 type Result<T> = T | { error: string };
 const isError = <T,>(r: Result<T>): r is { error: string } => typeof r === 'object' && r !== null && 'error' in r;
+type Tone = 'red' | 'amber' | 'green' | 'neutral';
 
 const HEADLINE: Record<Verdict, string> = {
   red: "Hold the money: the halves don't match.",
@@ -82,151 +85,178 @@ function App() {
   }, []);
 
   if (!data) {
-    return <main className="card">{error ? <p className="error">{error}</p> : <p className="muted">Reading the request…</p>}</main>;
+    return (
+      <main className="card">
+        {error ? <p className="error">{error}</p> : <p className="muted">Reading the request… Checking the bank details…</p>}
+      </main>
+    );
   }
 
   const { check, supplier, allowed, names } = data;
   const name = (id: string | null | undefined) => (id ? names[id] ?? 'someone' : 'someone');
   const supplierName = check?.supplierName ?? 'the supplier';
+  const resolved = check?.state === 'matched' || check?.state === 'scam';
+  const act = (action: Record<string, unknown>) => run('act', { action });
+
+  // ---- The top: badge + headline + ONE next action ----
+  let tone: Tone = 'neutral';
+  let badge = 'Not checked';
+  let headline = 'Not checked yet.';
+  let sub: React.ReactNode = data.watched
+    ? "Tessra hasn't checked this request. Check it before anyone pays."
+    : "This request isn't in the project Tessra watches. If it changes bank details, check it here.";
+  let action: React.ReactNode = (
+    <button className="btn btn-primary" disabled={busy} onClick={() => run('checkNow')}>
+      Check this request now
+    </button>
+  );
+
+  if (data.scan === 'clean') {
+    tone = 'green';
+    badge = 'Checked';
+    headline = 'Nothing suspicious. All halves accounted for.';
+    sub = 'Tessra found no bank details to verify in this request.';
+    action = null;
+  } else if (check) {
+    badge = stateLabel(check.state);
+    if (check.state === 'held') {
+      tone = check.verdict === 'red' ? 'red' : 'amber';
+      headline = HEADLINE[check.verdict];
+      if (allowed?.call) {
+        sub = (
+          <>
+            Call {supplierName} on <span className="mono nowrap">{supplier?.phoneOnFile || 'the number on file'}</span> (number on
+            file, not one from the request). How did the call go?
+          </>
+        );
+        action = !confirmScam ? (
+          <div className="actions">
+            <button className="btn btn-good" disabled={busy} onClick={() => act({ type: 'call', outcome: 'confirmed' })}>
+              👍 They confirmed it
+            </button>
+            <button className="btn btn-bad" disabled={busy} onClick={() => setConfirmScam(true)}>
+              👎 They never asked for this
+            </button>
+          </div>
+        ) : (
+          <div className="actions">
+            <span>Freeze {supplierName} and mark this as a scam?</span>
+            <button className="btn btn-bad" disabled={busy} onClick={() => act({ type: 'call', outcome: 'denied' })}>
+              Yes, freeze
+            </button>
+            <button className="btn" onClick={() => setConfirmScam(false)}>
+              Cancel
+            </button>
+          </div>
+        );
+      } else {
+        sub = allowed?.why ?? '';
+        action = null;
+      }
+    } else if (check.state === 'awaiting_approval') {
+      tone = 'amber';
+      headline = 'Almost there: one more pair of eyes.';
+      sub = `${name(check.callerId)} called ${supplierName} ${time(check.calledAt)} and they confirmed the change.`;
+      action = allowed?.approve ? (
+        <button className="btn btn-good" disabled={busy} onClick={() => act({ type: 'approve' })}>
+          Approve the new bank details
+        </button>
+      ) : (
+        <p className="muted">{allowed?.why}</p>
+      );
+    } else if (check.state === 'matched') {
+      tone = 'green';
+      headline = 'Matched. Pay with confidence.';
+      sub = `Called by ${name(check.callerId)} ${time(check.calledAt)} · Approved by ${name(check.approverId)} ${time(check.approvedAt)}`;
+      action = null;
+    } else {
+      tone = 'red';
+      headline = `Nice catch.${supplier?.nextPayment ? ` ${supplier.nextPayment} stays home.` : ''}`;
+      sub = `${supplierName} never asked for this and is now frozen. Don't pay or change any details. Report this request as fraud.`;
+      action = null;
+    }
+  }
 
   return (
-    <main className={`card ${check ? `v-${check.verdict} s-${check.state}` : ''}`}>
+    <main className="card">
       <header className="head">
         <Logo state={check?.state} />
         <strong>Tessra</strong>
-        {check && <span className={`pill pill-${pillTone(check.state, check.verdict)}`}>{stateLabel(check.state)}</span>}
+        {data.demoMode && <span className="demo">Demo mode</span>}
+        <span className={`pill pill-${tone}`}>{badge}</span>
       </header>
 
-      {data.demoMode && (
-        <p className="banner">Demo mode: one person may play requester, caller and approver.</p>
-      )}
-      {error && <p className="error" role="alert">{error}</p>}
-
-      {!check && (
-        <section>
-          <p>Nothing suspicious today. All halves accounted for.</p>
-          <p className="muted">New bank-detail requests are checked automatically within a few minutes.</p>
-          <button className="btn" disabled={busy} onClick={() => run('checkNow')}>
-            Check this request now
-          </button>
-        </section>
-      )}
+      <section className={`hero hero-${tone}`} aria-live="polite">
+        <h2>{headline}</h2>
+        {sub && <p>{sub}</p>}
+        {action}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
 
       {check && (
-        <>
-          {check.state === 'scam' && (
-            <section className="outcome outcome-scam">
-              <h2>Nice catch.{supplier?.nextPayment ? ` ${supplier.nextPayment} stays home.` : ''}</h2>
-              <p>
-                {supplierName} never asked for this. They are now <strong>frozen</strong>: don't pay or change any details.
-                Report this request as fraud.
-              </p>
-            </section>
-          )}
-          {check.state === 'matched' && (
-            <section className="outcome outcome-matched">
-              <h2>Matched. Pay with confidence.</h2>
-              <p>
-                Called by {name(check.callerId)} {time(check.calledAt)} · Approved by {name(check.approverId)} {time(check.approvedAt)}
-              </p>
-            </section>
-          )}
+        <div className="more">
+          <details open={!resolved}>
+            <summary>
+              {resolved ? `Original check (${check.reasons.length} reason${check.reasons.length === 1 ? '' : 's'})` : `Why Tessra flagged it (${check.reasons.length})`}
+            </summary>
+            <ul>
+              {check.reasons.map((r) => (
+                <li key={r}>{r}</li>
+              ))}
+            </ul>
+          </details>
 
-          <section className={`verdict verdict-${check.verdict}`}>
-            <h2>{HEADLINE[check.verdict]}</h2>
-            {check.reasons.length > 0 && (
-              <ul>
-                {check.reasons.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="bank">
-            <div>
-              <span className="label">New account</span>
-              <span className="mono">•••• {check.facts.newAccountLast4 ?? '????'}</span>
-              <span>{country(check.facts.newBankCountry)}</span>
-            </div>
-            {supplier?.currentBank && check.state !== 'matched' && (
-              <div>
-                <span className="label">On file</span>
-                <span className="mono">•••• {supplier.currentBank.last4}</span>
-                <span>{country(supplier.currentBank.country)}</span>
-              </div>
-            )}
-            {supplier?.nextPayment && (
-              <div>
-                <span className="label">Next payment</span>
-                <span>
-                  {supplier.nextPayment}
-                  {supplier.nextPaymentDate ? ` on ${supplier.nextPaymentDate}` : ''}
-                </span>
-              </div>
-            )}
-          </section>
-
-          {check.state === 'held' && (
-            <section className="step">
-              <h3>Your move: call {supplierName}</h3>
-              {supplier && (
-                <p className="phone">
-                  <span className="label">Number on file</span> <span className="mono">{supplier.phoneOnFile || 'none on file'}</span>
-                </p>
-              )}
-              <ol className="script">
+          {check.state === 'held' && data.script.length > 0 && (
+            <details>
+              <summary>Call script ({data.script.length} steps)</summary>
+              <ol>
                 {data.script.map((line) => (
                   <li key={line}>{line}</li>
                 ))}
               </ol>
-              <h3>How did the call go?</h3>
-              {allowed?.call ? (
-                <div className="actions">
-                  <button className="btn btn-good" disabled={busy} onClick={() => run('act', { action: { type: 'call', outcome: 'confirmed' } })}>
-                    👍 They confirmed it
-                  </button>
-                  {!confirmScam ? (
-                    <button className="btn btn-bad" disabled={busy} onClick={() => setConfirmScam(true)}>
-                      👎 They never asked for this
-                    </button>
-                  ) : (
-                    <span className="confirm">
-                      Freeze {supplierName} and mark this as a scam?{' '}
-                      <button className="btn btn-bad" disabled={busy} onClick={() => run('act', { action: { type: 'call', outcome: 'denied' } })}>
-                        Yes, freeze
-                      </button>{' '}
-                      <button className="btn" onClick={() => setConfirmScam(false)}>
-                        Cancel
-                      </button>
-                    </span>
-                  )}
-                </div>
-              ) : (
-                <p className="muted">{allowed?.why}</p>
-              )}
-            </section>
+            </details>
           )}
 
-          {check.state === 'awaiting_approval' && (
-            <section className="step">
-              <h3>Almost there: one more pair of eyes.</h3>
-              <p>
-                {name(check.callerId)} called {supplierName} {time(check.calledAt)} and they confirmed the change.
-              </p>
-              {allowed?.approve ? (
-                <button className="btn btn-good" disabled={busy} onClick={() => run('act', { action: { type: 'approve' } })}>
-                  Approve the new bank details
-                </button>
-              ) : (
-                <p className="muted">{allowed?.why}</p>
+          <details>
+            <summary>Account details (masked)</summary>
+            <dl className="facts">
+              <dt>New account</dt>
+              <dd>
+                <span className="mono">•••• {check.facts.newAccountLast4 ?? '????'}</span> {country(check.facts.newBankCountry)}
+              </dd>
+              {supplier?.currentBank && !resolved && (
+                <>
+                  <dt>On file</dt>
+                  <dd>
+                    <span className="mono">•••• {supplier.currentBank.last4}</span> {country(supplier.currentBank.country)}
+                  </dd>
+                </>
               )}
-            </section>
-          )}
+              {supplier?.nextPayment && (
+                <>
+                  <dt>Next payment</dt>
+                  <dd>
+                    {supplier.nextPayment}
+                    {supplier.nextPaymentDate ? ` on ${supplier.nextPaymentDate}` : ''}
+                  </dd>
+                </>
+              )}
+              {check.facts.senderEmail && (
+                <>
+                  <dt>Sent from</dt>
+                  <dd>{check.facts.senderEmail}</dd>
+                </>
+              )}
+            </dl>
+          </details>
 
-          <details className="log">
+          <details>
             <summary>Activity ({data.audit.length})</summary>
-            <ul>
+            <ul className="log">
               {data.audit.map((a) => (
                 <li key={a.at + a.action}>
                   <span className="muted">{time(a.at)}</span> {a.actorId === 'tessra' ? 'Tessra' : name(a.actorId)}: {a.action}{' '}
@@ -235,7 +265,7 @@ function App() {
               ))}
             </ul>
           </details>
-        </>
+        </div>
       )}
     </main>
   );
@@ -243,11 +273,6 @@ function App() {
 
 function stateLabel(s: State) {
   return { held: 'On hold', awaiting_approval: 'Needs approval', matched: 'Matched', scam: 'Scam stopped' }[s];
-}
-function pillTone(s: State, v: Verdict) {
-  if (s === 'matched') return 'green';
-  if (s === 'scam') return 'red';
-  return v === 'red' ? 'red' : 'amber';
 }
 
 /** The token in two halves: together when matched, apart otherwise. */
