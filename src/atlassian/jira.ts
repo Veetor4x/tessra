@@ -85,3 +85,45 @@ export async function getUserNames(accountIds: string[]): Promise<Record<string,
   );
   return out;
 }
+
+/**
+ * Can this user browse the issue (or project)? Asked as the app via Jira's bulk permission
+ * check, so it works where no user token exists (Rovo actions). Fails closed.
+ */
+export async function canBrowse(accountId: string, target: { issueKey?: string; projectKey?: string }): Promise<boolean> {
+  try {
+    let body: object;
+    if (target.issueKey) {
+      const res = await api.asApp().requestJira(route`/rest/api/2/issue/${target.issueKey}?fields=project`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) return false;
+      const issue = (await res.json()) as { id: string };
+      body = { accountId, projectPermissions: [{ permissions: ['BROWSE_PROJECTS'], issues: [Number(issue.id)] }] };
+    } else if (target.projectKey) {
+      const res = await api.asApp().requestJira(route`/rest/api/3/project/${target.projectKey}`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) return false;
+      const project = (await res.json()) as { id: string };
+      body = { accountId, projectPermissions: [{ permissions: ['BROWSE_PROJECTS'], projects: [Number(project.id)] }] };
+    } else {
+      return false;
+    }
+    const res = await api.asApp().requestJira(route`/rest/api/3/permissions/check`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      console.error(`Permission check returned ${res.status}`);
+      return false;
+    }
+    const out = (await res.json()) as { projectPermissions?: { issues?: number[]; projects?: number[] }[] };
+    const granted = out.projectPermissions?.[0];
+    return Boolean(granted && ((granted.issues?.length ?? 0) > 0 || (granted.projects?.length ?? 0) > 0));
+  } catch (e) {
+    console.error('Permission check failed', e);
+    return false;
+  }
+}

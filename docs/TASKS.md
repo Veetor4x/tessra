@@ -3,7 +3,7 @@
 Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` to do.
 
 ## Status
-- **Today:** Nov 15. Well ahead of plan: setup page, rules + trigger, and a functional card (Nov 25–Dec 1 block) are built. Proof pack built (Dec 2–5 block). Next: MVP checkpoint run-through, then Rovo (Dec 6–8).
+- **Today:** Nov 15. All 5 MUSTs built (Rovo pending a chat test) + NICE 1. Way ahead of plan. Next: NICE 2 payment-run check, or polish.
 - **Next MVP checkpoint:** Dec 5 (full demo path works end to end)
 - **Behind schedule?** No.
 
@@ -44,10 +44,10 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 - [ ] **MVP CHECKPOINT Dec 5**
 
 ### Dec 6–8: Rovo
-- [ ] `rovo:agent` Tessra + actions `get-risk-report`, `get-supplier-history`, `explain-flag`
-- [ ] `rovo:skill` bank-change verification playbook
-- [ ] "Ask Tessra why" (2 sentences)
-- [ ] `rovo:mcp` (NICE 1)
+- [x] `rovo:agent` Tessra + actions `get-risk-report`, `get-supplier-history`, `explain-flag` (read-only, masked; user from `context.principal`; access via Jira bulk permission check, fails closed; issue key defaults to the viewed request) — Rovo chat test pending
+- [x] `rovo:skill` bank-change verification playbook (steps, status meanings, never-list, tool docs)
+- [x] "Ask Tessra why" (2 sentences): card button opens Rovo chat with the Tessra agent (only shown when `rovo.isEnabled()`); `explain-flag` returns a ready deterministic 2-sentence answer
+- [x] `rovo:mcp` (NICE 1): same 3 actions as tools (external MCP clients need a site/org admin to enable them)
 
 ### Dec 9–11: polish + NICE
 - [ ] Motion + copy polish (respect `prefers-reduced-motion`)
@@ -74,10 +74,10 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 2. [x] Catch + Check (trigger + rules engine)
 3. [x] Tessra card — verified on the site (FHD-2 scam, FHD-3 matched); layout reworked; motion in polish
 4. [~] Audit log + Proof pack — built and deployed; site click-through pending
-5. [ ] Rovo agent + actions + skill
+5. [~] Rovo agent + actions + skill — deployed; Rovo chat test pending
 
 ### NICE (in order, only after MUST)
-1. [ ] `rovo:mcp`
+1. [x] `rovo:mcp`
 2. [ ] Payment-run check
 3. [ ] Queue/project page + counter
 4. [ ] Lock it down mode

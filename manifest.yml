@@ -39,11 +39,13 @@ modules:
   rovo:agent:
     - key: tessra-agent
       name: Tessra
-      description: Explains why a bank-detail change was flagged and what to do next.
+      description: Explains why a supplier bank-detail change was flagged, shows masked supplier bank history, and gives the next safe step. Read-only.
       prompt: resource:prompts;tessra-agent.md
       conversationStarters:
         - Why was this request flagged?
-        - Show this supplier's bank history
+        - What should I do next on this request?
+        - Show Northwind Supplies' bank history
+      followUpPrompt: Suggest up to 3 short follow-up questions about this request, its supplier, or the next safe step. Never suggest approving or paying.
       actions:
         - get-risk-report
         - get-supplier-history
@@ -66,19 +68,18 @@ modules:
       name: Get risk report
       function: rovo-get-risk-report
       actionVerb: GET
-      description: Get the Tessra verdict and reasons for a request. Bank details are
-        masked.
+      description: Get Tessra's check of a bank-detail change request - verdict, up to 3 reasons, status, masked accounts (last 4), next payment, caller/approver and next safe step. Use for "what is going on" or "what next".
       inputs:
         issueKey:
           title: Issue key
           type: string
-          required: true
-          description: The Jira issue key, for example FIN-12.
+          required: false
+          description: The Jira request key, for example FHD-2. Leave empty to use the request the user is viewing.
     - key: get-supplier-history
       name: Get supplier history
       function: rovo-supplier-history
       actionVerb: GET
-      description: Get a supplier's masked bank history, contact changes and status.
+      description: Get a supplier's Tessra record - status (active or frozen), country, phone on file, masked bank history (last 4) and recent bank-change requests. Use for questions about a supplier by name.
       inputs:
         supplierName:
           title: Supplier name
@@ -89,13 +90,13 @@ modules:
       name: Explain flag
       function: rovo-explain-flag
       actionVerb: GET
-      description: Get the facts needed to explain in plain words why a request was flagged.
+      description: Get why Tessra flagged a request as a ready 2-sentence answer (what looks wrong, then the next safe step), plus verdict and reasons. Use for "why was this flagged" or "explain this".
       inputs:
         issueKey:
           title: Issue key
           type: string
-          required: true
-          description: The Jira issue key, for example FIN-12.
+          required: false
+          description: The Jira request key, for example FHD-2. Leave empty to use the request the user is viewing.
 
   # NICE 1: same actions as MCP tools (max one rovo:mcp per app).
   rovo:mcp:

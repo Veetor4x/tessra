@@ -1,19 +1,86 @@
-// MUST 5 (Rovo actions). Read-only. Skeleton stubs. Built Dec 6-8.
-// MOCKED: returns placeholder text until the card resolvers exist.
+// MUST 5: Rovo actions. Read-only, masked, and the same data the card shows.
+// Inputs come from the model, so they are validated and never used for authorization:
+// the user comes from context.principal and access is checked against Jira permissions.
+import { getCheck } from '../storage/checks';
+import { getSupplier, listSuppliers } from '../storage/suppliers';
+import { getSettings } from '../storage/settings';
+import { listChecksForSupplier } from '../storage/checksList';
+import { canBrowse, getUserNames } from '../atlassian/jira';
+import { explainFacts, findSupplier, ISSUE_KEY_RE, riskReport, supplierHistory } from './reports';
 
 interface ActionPayload {
-  issueKey?: string;
-  supplierName?: string;
+  issueKey?: unknown;
+  supplierName?: unknown;
+  context?: { jira?: { issueKey?: unknown } };
+}
+interface ActionContext {
+  principal?: { accountId?: string };
 }
 
-export async function getRiskReport(payload: ActionPayload) {
-  return { issueKey: payload.issueKey ?? null, message: 'Tessra risk report is not built yet.' };
+const refuse = (message: string) => ({ ok: false, message });
+
+/** Issue key from the input, else the issue the user is looking at. */
+function issueKeyFrom(payload: ActionPayload): string | null {
+  const raw = payload.issueKey ?? payload.context?.jira?.issueKey;
+  const key = typeof raw === 'string' ? raw.trim().toUpperCase() : '';
+  return ISSUE_KEY_RE.test(key) ? key : null;
 }
 
-export async function getSupplierHistory(payload: ActionPayload) {
-  return { supplierName: payload.supplierName ?? null, message: 'Supplier history is not built yet.' };
+async function loadCheck(payload: ActionPayload, context: ActionContext) {
+  const issueKey = issueKeyFrom(payload);
+  if (!issueKey) return { error: refuse('Tell me which request, for example FHD-2.') };
+  const accountId = context?.principal?.accountId;
+  if (!accountId || !(await canBrowse(accountId, { issueKey }))) {
+    return { error: refuse(`I can't find ${issueKey}, or you don't have access to it.`) };
+  }
+  const check = await getCheck(issueKey);
+  if (!check) {
+    return {
+      error: refuse(`Tessra has not checked ${issueKey}. It may have no bank details, or the check has not run yet. Open the Tessra panel on the request to check it.`),
+    };
+  }
+  const supplier = check.supplierId ? (await getSupplier(check.supplierId)) ?? null : null;
+  return { check, supplier };
 }
 
-export async function explainFlag(payload: ActionPayload) {
-  return { issueKey: payload.issueKey ?? null, message: 'Flag explanation is not built yet.' };
+export async function getRiskReport(payload: ActionPayload, context: ActionContext) {
+  try {
+    const r = await loadCheck(payload, context);
+    if ('error' in r) return r.error;
+    const ids = [r.check.callerId, r.check.approverId].filter((x): x is string => !!x);
+    return { ok: true, ...riskReport(r.check, r.supplier, await getUserNames(ids)) };
+  } catch (e) {
+    console.error('get-risk-report failed', e);
+    return refuse('Tessra could not load this report right now. Try again in a moment.');
+  }
+}
+
+export async function explainFlag(payload: ActionPayload, context: ActionContext) {
+  try {
+    const r = await loadCheck(payload, context);
+    if ('error' in r) return r.error;
+    return { ok: true, ...explainFacts(r.check, r.supplier) };
+  } catch (e) {
+    console.error('explain-flag failed', e);
+    return refuse('Tessra could not load this explanation right now. Try again in a moment.');
+  }
+}
+
+export async function getSupplierHistory(payload: ActionPayload, context: ActionContext) {
+  try {
+    const name = typeof payload.supplierName === 'string' ? payload.supplierName.slice(0, 120) : '';
+    if (!name.trim()) return refuse('Tell me the supplier name, for example Northwind Supplies.');
+    // Supplier data belongs to the finance team: only people who can see the watched project.
+    const { projectKey } = await getSettings();
+    const accountId = context?.principal?.accountId;
+    if (!projectKey || !accountId || !(await canBrowse(accountId, { projectKey }))) {
+      return refuse("You don't have access to Tessra's supplier records.");
+    }
+    const supplier = findSupplier(name, await listSuppliers());
+    if (!supplier) return refuse(`Tessra has no supplier called "${name}".`);
+    return { ok: true, ...supplierHistory(supplier, await listChecksForSupplier(supplier.id)) };
+  } catch (e) {
+    console.error('get-supplier-history failed', e);
+    return refuse('Tessra could not load this supplier right now. Try again in a moment.');
+  }
 }

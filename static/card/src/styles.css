@@ -73,6 +73,7 @@ details ul, details ol { margin-top: 6px; }
 .btn-primary { text-decoration: none; background: var(--ink); border-color: var(--ink); color: var(--paper); justify-self: start; }
 .btn-good { background: var(--green); border-color: var(--green); color: #fff; justify-self: start; }
 .btn-bad { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-link { justify-self: start; background: none; border: none; padding: 0; color: var(--ds-link, #0c66e4); text-decoration: underline; }
 html[data-color-mode='dark'] .btn-good, html[data-color-mode='dark'] .btn-bad { color: #111; }
 
 @media (prefers-reduced-motion: no-preference) {

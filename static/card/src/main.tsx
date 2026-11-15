@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { invoke, view } from '@forge/bridge';
+import { invoke, rovo, view } from '@forge/bridge';
 import './styles.css';
 
 // MUST 3: the Tessra card (functional first; motion comes in polish).
@@ -70,6 +70,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmScam, setConfirmScam] = useState(false);
+  const [rovoOn, setRovoOn] = useState(false);
 
   const run = async (key: string, payload?: Record<string, unknown>) => {
     setBusy(true);
@@ -83,6 +84,7 @@ function App() {
 
   useEffect(() => {
     view.theme.enable().catch(() => undefined); // follow Jira light/dark
+    rovo.isEnabled().then(setRovoOn).catch(() => setRovoOn(false)); // Rovo is optional
     run('getCard');
   }, []);
 
@@ -212,6 +214,24 @@ function App() {
           </p>
         )}
       </section>
+
+      {check && rovoOn && (
+        <button
+          className="btn btn-link"
+          onClick={() =>
+            rovo
+              .open({
+                type: 'forge',
+                agentKey: 'tessra-agent',
+                agentName: 'Tessra',
+                prompt: `Why was ${data.issueKey} flagged? Answer in 2 short sentences.`,
+              })
+              .catch(() => setError('Could not open Rovo chat.'))
+          }
+        >
+          ✨ Ask Tessra why
+        </button>
+      )}
 
       {check && (
         <div className="more">
