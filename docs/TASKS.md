@@ -3,25 +3,25 @@
 Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` to do.
 
 ## Status
-- **Today:** Nov 15 (Phase 0)
+- **Today:** Nov 15 (Phase 0 done; setup page built a day early)
 - **Next MVP checkpoint:** Dec 5 (full demo path works end to end)
 - **Behind schedule?** No.
 
 ## Build plan (section 8)
 ### Nov 15: Phase 0 + skeleton
 - [x] Node 22 + Forge CLI installed (cloud session)
-- [ ] `forge whoami` works (BLOCKED: Atlassian returns 401 for FORGE_EMAIL / FORGE_API_TOKEN)
-- [ ] Developer site provisioned (by hand, in the browser)
+- [x] `forge whoami` works (new token)
+- [x] Developer site: tessra-dev.atlassian.net (JSM space FHD, Confluence space FIN)
 - [x] Repo + CLAUDE.md + docs/TASKS.md
 - [x] Forge module names + scopes verified against the docs (see `docs/FORGE-NOTES.md`)
 - [x] Forge skeleton (TypeScript, section 7 structure)
-- [ ] `forge register` + `forge deploy` (development) + `forge install` on the dev site
+- [x] `forge register` (developer space "Tessra") + `forge deploy -e development` + installed in Jira and Confluence
 
 ### Nov 16–19: setup page + suppliers
-- [ ] Setup page (`jira:adminPage`, UI Kit): JSM project + request type, Confluence space, mode, Demo mode toggle
-- [ ] Supplier storage (KVS)
-- [ ] CSV import
-- [ ] "Load demo data" seed (turns Demo mode on)
+- [x] Setup page (`jira:adminPage`, UI Kit): JSM project + request type, Confluence space, mode, Demo mode toggle, settings audit log (deployed; needs a click-through on the site)
+- [x] Supplier storage (KVS) — frozen suppliers stay frozen on re-import
+- [x] CSV import (UI Kit FilePicker; keeps only last 4 of account; per-row errors; tests)
+- [x] "Load demo data" seed (Northwind + Brightline; turns Demo mode on; auto-picks project/space if the site has only one)
 
 ### Nov 20–24: rules + trigger
 - [ ] Rules engine (pure TS) + Vitest tests: domain, iban, timing, contacts, frequency, engine
@@ -61,7 +61,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 
 ## MVP features (section 3)
 ### MUST
-1. [ ] Setup page
+1. [x] Setup page
 2. [ ] Catch + Check (trigger + rules engine)
 3. [ ] Tessra card
 4. [ ] Audit log + Proof pack
@@ -79,12 +79,12 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph, Marketplace, ERP connectors, dismissal-based tuning, Forge LLMs.
 
 ## Mocked
-- `manifest.yml` `app.id` is a placeholder until `forge register` runs (needs working Forge auth).
 - Setup page "Lock it down" mode is saved but behaves like "Check with me" (stub until NICE 4).
 - Card, trigger, Rovo actions: skeleton stubs only (return placeholder data).
 
 ## Risks (section 13)
-- **Forge auth failing in cloud session** (401 on API token) → user regenerates a classic API token. *(new, Nov 15)*
+- Setup page not yet clicked through in a browser (cloud session can't log in to the site) → user checks it; paste any error.
+- Demo request issues not created yet (part of Catch + Check / demo seed follow-up).
 - Rovo not enabled on judges' sites → core works without it.
 - Eligibility (Nigeria) → confirm by email with Devpost/Atlassian.
 - Install link fails on a fresh site → Dec 12 second-site test.

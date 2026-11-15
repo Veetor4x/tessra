@@ -12,7 +12,14 @@
 | Runtime | `app.runtime.name: nodejs22.x` | `nodejs24.x` is now the recommended one; we stay on 22 per the brief. |
 
 ## Scopes
-`storage:app`, `read:jira-work`, `write:jira-work`, `read:jira-user`, `read:servicedesk-request` (JSM), `read:confluence-space.summary`, `write:confluence-content`, `read:chat:rovo` (lets customer-built agents use our actions).
+`storage:app`, `read:jira-work`, `write:jira-work`, `read:jira-user`, `read:servicedesk-request` (JSM), `read:confluence-space.summary`, `read:space:confluence` (v2 `GET /wiki/api/v2/spaces`), `write:confluence-content`, `read:chat:rovo` (lets customer-built agents use our actions).
 
-## Not yet checked
-- Whether `icon: resource:card;tessra.svg` is accepted on `jira:issuePanel` (docs example uses a URL). `forge lint` will tell us once auth works.
+## Learned while deploying (Nov 15)
+- `icon: resource:card;tessra.svg` on `jira:issuePanel` passes lint and deploy.
+- Function keys max 23 characters (`rovo-get-supplier-history` → `rovo-supplier-history`).
+- `rovo:skill` lint wants SKILL.md to describe every tool in `dependencies.tools`.
+- tsconfig must not set `noEmit` (Forge's ts-loader needs output). `npm run typecheck` passes `--noEmit` itself.
+- The app has Confluence scopes, so it must be installed in both Jira and Confluence on the site.
+- Adding a scope = major version; deploy with `--approve MAJOR_VERSION_RULE`, then `forge install --upgrade` per product.
+- In a non-TTY shell, run `forge settings set usage-analytics false` once, and pass `--non-interactive`.
+- UI Kit `FilePicker.onChange` gives `{ data, name, size, type }[]`; the resolver accepts base64 data URLs or plain text.

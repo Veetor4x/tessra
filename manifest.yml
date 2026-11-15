@@ -136,5 +136,6 @@ permissions:
     - read:jira-user
     - read:servicedesk-request
     - read:confluence-space.summary
+    - read:space:confluence
     - write:confluence-content
     - read:chat:rovo

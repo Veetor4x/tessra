@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS: Settings = {
   projectKey: null,
   requestTypeId: null,
   confluenceSpaceKey: null,
+  confluenceSpaceId: null,
   mode: 'check',
   demoMode: false,
 };

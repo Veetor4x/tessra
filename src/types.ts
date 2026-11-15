@@ -8,6 +8,7 @@ export interface Settings {
   projectKey: string | null;
   requestTypeId: string | null;
   confluenceSpaceKey: string | null;
+  confluenceSpaceId: string | null; // v2 Confluence API needs the id to create pages
   mode: Mode;
   demoMode: boolean;
 }
