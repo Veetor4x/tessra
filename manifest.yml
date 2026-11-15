@@ -1,8 +1,7 @@
 # Tessra: Forge manifest. Module names verified against developer.atlassian.com on 2026-11-15
 # (see docs/FORGE-NOTES.md).
 app:
-  # Placeholder: replaced by `forge register`.
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/df844327-1807-4ab7-ad82-a9a155cf3e36
   runtime:
     name: nodejs22.x
 
@@ -67,7 +66,8 @@ modules:
       name: Get risk report
       function: rovo-get-risk-report
       actionVerb: GET
-      description: Get the Tessra verdict and reasons for a request. Bank details are masked.
+      description: Get the Tessra verdict and reasons for a request. Bank details are
+        masked.
       inputs:
         issueKey:
           title: Issue key
@@ -76,7 +76,7 @@ modules:
           description: The Jira issue key, for example FIN-12.
     - key: get-supplier-history
       name: Get supplier history
-      function: rovo-get-supplier-history
+      function: rovo-supplier-history
       actionVerb: GET
       description: Get a supplier's masked bank history, contact changes and status.
       inputs:
@@ -115,7 +115,7 @@ modules:
       handler: index.onRequestCreated
     - key: rovo-get-risk-report
       handler: index.getRiskReport
-    - key: rovo-get-supplier-history
+    - key: rovo-supplier-history
       handler: index.getSupplierHistory
     - key: rovo-explain-flag
       handler: index.explainFlag

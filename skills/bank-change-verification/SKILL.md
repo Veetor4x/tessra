@@ -20,3 +20,8 @@ Use this playbook when someone asks about a supplier bank-detail change in Jira 
 - Show more than the last 4 characters of any bank account.
 - Approve a payment or change a verdict yourself.
 - Trust a phone number or email address that changed recently.
+
+## Tools
+- `get-risk-report`: input `issueKey`. Returns the verdict (red / amber / green), up to 3 reasons and the current state. Use it first for any question about a request.
+- `get-supplier-history`: input `supplierName`. Returns masked bank history, recent phone/email changes and status (active / frozen). Use it when the user asks about a supplier or a reason mentions a new bank or contact change.
+- `explain-flag`: input `issueKey`. Returns the facts behind each reason. Use it to write the 2-sentence "why" explanation.
