@@ -42,3 +42,18 @@ export async function listSpaces(): Promise<Space[]> {
     (a, b) => Number(a.type === 'personal') - Number(b.type === 'personal') || a.name.localeCompare(b.name),
   );
 }
+
+/** Create a page (storage format) as the current user. Returns its web URL. */
+export async function createPage(spaceId: string, title: string, storageBody: string): Promise<string> {
+  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ spaceId, status: 'current', title, body: { representation: 'storage', value: storageBody } }),
+  });
+  if (res.status === 403) {
+    throw new Error("You don't have permission to add pages in the proof pack space. Ask a Confluence admin, or pick another space in Tessra setup.");
+  }
+  if (!res.ok) throw new Error(`Confluence returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  const page = (await res.json()) as { _links?: { base?: string; webui?: string } };
+  return `${page._links?.base ?? ''}${page._links?.webui ?? ''}`;
+}

@@ -26,3 +26,6 @@
 
 - Confluence v2 `GET /wiki/api/v2/spaces`: don't filter `type=global`. New spaces have types like `knowledge_base`, `collaboration` and `onboarding`.
 - `forge logs -e development` only shows `console.*` output from our functions; an empty result means nothing was logged (no error was thrown).
+- Confluence v2 `POST /wiki/api/v2/pages` needs granular `write:page:confluence` (checked in the official OpenAPI spec). Page URL = `_links.base` + `_links.webui`.
+- Trigger `filter.ignoreSelf: true` also drops events from things the app did as the user (e.g. creating demo requests).
+- `jira:issuePanel` `viewportSize` fixes the iframe height (inner scroll). Leave it out so the Custom UI panel resizes to its content.

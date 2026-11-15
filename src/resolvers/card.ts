@@ -8,6 +8,8 @@ import { allowedActions, applyAction, callScript, parseAction, WorkflowError } f
 import { outcomeComment } from '../rules/comment';
 import { money } from '../rules/facts';
 import { HOLD_LABEL, runCheck, tryStep } from '../triggers/runCheck';
+import { createPage } from '../atlassian/confluence';
+import { proofBody, proofTitle } from '../proof/proofPack';
 import type { Check, Supplier } from '../types';
 
 // MUST 3: Tessra card resolvers. The issue key and the user always come from the
@@ -17,6 +19,7 @@ const resolver = new Resolver();
 
 interface Ctx {
   accountId?: string;
+  siteUrl?: string;
   extension?: { issue?: { key?: string } };
 }
 
@@ -72,6 +75,7 @@ async function view(issueKey: string, me: string, check: Check | null, scan: Sca
         }
       : null,
     allowed: check ? allowedActions(check, me, settings.demoMode) : null,
+    proofSpace: settings.confluenceSpaceKey,
     script: check ? callScript(check.supplierName ?? 'the supplier', supplier?.phoneOnFile ?? '', check.facts.newAccountLast4) : [],
     names,
     audit,
@@ -148,6 +152,45 @@ resolver.define('act', async ({ payload, context }) =>
         await addLabel(issueKey, next.state === 'scam' ? 'tessra-scam' : 'tessra-matched');
       });
     }
+    return view(issueKey, me, next);
+  }),
+);
+
+/** MUST 4: one click → Confluence page with the full record (masked). Only for resolved requests. */
+resolver.define('createProofPack', async ({ context }) =>
+  safe(async () => {
+    const { issueKey, me } = who(context as Ctx);
+    const check = await getCheck(issueKey);
+    if (!check || (check.state !== 'matched' && check.state !== 'scam')) {
+      throw new WorkflowError('The proof pack is ready once the request is matched or stopped as a scam.');
+    }
+    const settings = await getSettings();
+    if (!settings.confluenceSpaceId) throw new WorkflowError('Pick a Confluence space for proof packs in Tessra setup first.');
+
+    const supplier = check.supplierId ? (await getSupplier(check.supplierId)) ?? null : null;
+    const audit = await listAudit(issueKey, 200);
+    const ids = [check.requesterId, check.callerId, check.approverId, me, ...audit.map((a) => a.actorId)];
+    const names = await getUserNames(ids.filter((x): x is string => !!x && x !== 'tessra'));
+    const now = new Date().toISOString();
+    const siteUrl = (context as Ctx).siteUrl;
+    const url = await createPage(
+      settings.confluenceSpaceId,
+      proofTitle(check, now),
+      proofBody({
+        check,
+        supplier,
+        audit,
+        names,
+        createdBy: names[me] ?? 'someone',
+        issueUrl: siteUrl ? `${siteUrl}/browse/${issueKey}` : null,
+        demoMode: settings.demoMode,
+        now,
+      }),
+    );
+    const next = { ...check, proofPackUrl: url, updatedAt: now };
+    await saveCheck(next);
+    await appendAudit(issueKey, me, 'proof.created', url);
+    await tryStep('proof comment', () => addInternalComment(issueKey, `Proof pack saved in Confluence: ${url}`));
     return view(issueKey, me, next);
   }),
 );

@@ -24,6 +24,7 @@ interface CardView {
     approverId: string | null;
     calledAt?: string | null;
     approvedAt?: string | null;
+    proofPackUrl?: string | null;
     facts: { newAccountLast4: string | null; newBankCountry: string | null; senderEmail: string | null };
   };
   supplier: null | {
@@ -36,6 +37,7 @@ interface CardView {
     nextPaymentDate: string | null;
   };
   allowed: null | { call: boolean; approve: boolean; why: string | null };
+  proofSpace: string | null;
   script: string[];
   names: Record<string, string>;
   audit: { actorId: string; action: string; detail: string; at: string }[];
@@ -175,6 +177,20 @@ function App() {
       sub = `${supplierName} never asked for this and is now frozen. Don't pay or change any details. Report this request as fraud.`;
       action = null;
     }
+  }
+
+  if (check && resolved) {
+    action = check.proofPackUrl ? (
+      <a className="btn btn-primary" href={check.proofPackUrl} target="_blank" rel="noreferrer">
+        Open the proof pack
+      </a>
+    ) : data.proofSpace ? (
+      <button className="btn btn-primary" disabled={busy} onClick={() => run('createProofPack')}>
+        Get the proof pack
+      </button>
+    ) : (
+      <p className="muted">Pick a Confluence space in Tessra setup to get a proof pack.</p>
+    );
   }
 
   return (

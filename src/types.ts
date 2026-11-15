@@ -56,6 +56,7 @@ export interface Check {
   approverId: string | null;
   calledAt?: string | null;
   approvedAt?: string | null;
+  proofPackUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 }

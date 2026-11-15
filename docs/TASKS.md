@@ -3,7 +3,7 @@
 Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` to do.
 
 ## Status
-- **Today:** Nov 15. Well ahead of plan: setup page, rules + trigger, and a functional card (Nov 25–Dec 1 block) are built. Next: proof pack (Dec 2–5).
+- **Today:** Nov 15. Well ahead of plan: setup page, rules + trigger, and a functional card (Nov 25–Dec 1 block) are built. Proof pack built (Dec 2–5 block). Next: MVP checkpoint run-through, then Rovo (Dec 6–8).
 - **Next MVP checkpoint:** Dec 5 (full demo path works end to end)
 - **Behind schedule?** No.
 
@@ -40,7 +40,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 - **Cut rule:** if the card isn't working by Dec 1, drop all motion except the halves click and skip NICE 3–6.
 
 ### Dec 2–5: proof pack
-- [ ] One-click Confluence proof pack page
+- [x] One-click Confluence proof pack page ("Get the proof pack" on matched/scam cards; v2 `POST /wiki/api/v2/pages` asUser; scope `write:page:confluence` replaces unused `write:confluence-content`; summary + reasons + full audit trail; masked + HTML-escaped; link saved on the check + internal comment) — site click-through pending
 - [ ] **MVP CHECKPOINT Dec 5**
 
 ### Dec 6–8: Rovo
@@ -73,7 +73,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 1. [x] Setup page
 2. [x] Catch + Check (trigger + rules engine)
 3. [x] Tessra card — verified on the site (FHD-2 scam, FHD-3 matched); layout reworked; motion in polish
-4. [ ] Audit log + Proof pack
+4. [~] Audit log + Proof pack — built and deployed; site click-through pending
 5. [ ] Rovo agent + actions + skill
 
 ### NICE (in order, only after MUST)

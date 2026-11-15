@@ -70,7 +70,7 @@ details ul, details ol { margin-top: 6px; }
 .btn { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--btn); color: var(--ink); cursor: pointer; }
 .btn:disabled { opacity: 0.6; cursor: wait; }
 .btn:focus-visible, summary:focus-visible { outline: 2px solid #c2410c; outline-offset: 2px; }
-.btn-primary { background: var(--ink); border-color: var(--ink); color: var(--paper); justify-self: start; }
+.btn-primary { text-decoration: none; background: var(--ink); border-color: var(--ink); color: var(--paper); justify-self: start; }
 .btn-good { background: var(--green); border-color: var(--green); color: #fff; justify-self: start; }
 .btn-bad { background: var(--red); border-color: var(--red); color: #fff; }
 html[data-color-mode='dark'] .btn-good, html[data-color-mode='dark'] .btn-bad { color: #111; }

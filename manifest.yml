@@ -138,5 +138,5 @@ permissions:
     - write:servicedesk-request
     - read:confluence-space.summary
     - read:space:confluence
-    - write:confluence-content
+    - write:page:confluence
     - read:chat:rovo
