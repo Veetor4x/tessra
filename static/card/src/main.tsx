@@ -70,7 +70,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmScam, setConfirmScam] = useState(false);
-  const [rovoOn, setRovoOn] = useState(false);
+  const [rovoHint, setRovoHint] = useState<string | null>(null);
 
   const run = async (key: string, payload?: Record<string, unknown>) => {
     setBusy(true);
@@ -84,7 +84,12 @@ function App() {
 
   useEffect(() => {
     view.theme.enable().catch(() => undefined); // follow Jira light/dark
-    rovo.isEnabled().then(setRovoOn).catch(() => setRovoOn(false)); // Rovo is optional
+    // Diagnostic only: isEnabled() proved unreliable in the JSM issue view, so the button
+    // no longer depends on it. Check the browser console for what the host answers.
+    rovo
+      .isEnabled()
+      .then((v) => console.info('Tessra: rovo.isEnabled() →', v))
+      .catch((e) => console.info('Tessra: rovo.isEnabled() failed', e));
     run('getCard');
   }, []);
 
@@ -215,22 +220,32 @@ function App() {
         )}
       </section>
 
-      {check && rovoOn && (
-        <button
-          className="btn btn-link"
-          onClick={() =>
-            rovo
-              .open({
-                type: 'forge',
-                agentKey: 'tessra-agent',
-                agentName: 'Tessra',
-                prompt: `Why was ${data.issueKey} flagged? Answer in 2 short sentences.`,
-              })
-              .catch(() => setError('Could not open Rovo chat.'))
-          }
-        >
-          ✨ Ask Tessra why
-        </button>
+      {check && (
+        <div className="ask">
+          <button
+            className="btn btn-link"
+            onClick={async () => {
+              setRovoHint(null);
+              try {
+                await rovo.open({
+                  type: 'forge',
+                  agentKey: 'tessra-agent',
+                  agentName: 'Tessra',
+                  prompt: `Why was ${data.issueKey} flagged? Answer in 2 short sentences.`,
+                });
+              } catch (e) {
+                // Rovo is optional: off on this site, or not available here. Point to the manual path.
+                console.info('Tessra: rovo.open failed', e);
+                setRovoHint(
+                  `Rovo chat could not open from here. If your site has Rovo: open Chat in the top bar, pick the Tessra agent, and ask "Why was ${data.issueKey} flagged?"`,
+                );
+              }
+            }}
+          >
+            ✨ Ask Tessra why
+          </button>
+          {rovoHint && <p className="muted small">{rovoHint}</p>}
+        </div>
       )}
 
       {check && (

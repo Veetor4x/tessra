@@ -32,4 +32,4 @@
 - Rovo `action` handler: `(payload, context)`. Inputs are top-level in `payload`; `payload.context.jira.issueKey` is set when used from an issue. The user is `context.principal.accountId`. Inputs are model-extracted: never use them for authorization.
 - Manifest strings (e.g. action `description`) max 255 characters.
 - Jira `POST /rest/api/3/permissions/check` (classic `read:jira-work`) checks another user's access; Tessra calls it asApp and fails closed.
-- `@forge/bridge` `rovo.open({ type: 'forge', agentKey, agentName, prompt })` opens Rovo chat with our agent; `rovo.isEnabled()` hides the button when Rovo is off.
+- `@forge/bridge` `rovo.open({ type: 'forge', agentKey, agentName, prompt })` opens Rovo chat with our agent; Don't gate UI on `rovo.isEnabled()`: in the JSM issue view it did not return true although Rovo was on. Call `rovo.open` and handle the error.

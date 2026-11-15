@@ -46,7 +46,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ### Dec 6–8: Rovo
 - [x] `rovo:agent` Tessra + actions `get-risk-report`, `get-supplier-history`, `explain-flag` (read-only, masked; user from `context.principal`; access via Jira bulk permission check, fails closed; issue key defaults to the viewed request) — Rovo chat test pending
 - [x] `rovo:skill` bank-change verification playbook (steps, status meanings, never-list, tool docs)
-- [x] "Ask Tessra why" (2 sentences): card button opens Rovo chat with the Tessra agent (only shown when `rovo.isEnabled()`); `explain-flag` returns a ready deterministic 2-sentence answer
+- [x] "Ask Tessra why" (2 sentences): card button opens Rovo chat with the Tessra agent (always shown; falls back to manual instructions if Rovo can't open); `explain-flag` returns a ready deterministic 2-sentence answer
 - [x] `rovo:mcp` (NICE 1): same 3 actions as tools (external MCP clients need a site/org admin to enable them)
 
 ### Dec 9–11: polish + NICE
@@ -88,6 +88,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph, Marketplace, ERP connectors, dismissal-based tuning, Forge LLMs.
 
 ## Fixed bugs
+- Nov 15: "Ask Tessra why" never showed on the card. It was gated on `rovo.isEnabled()`, a call answered by the Jira page (no server logs), which returned false or failed in the JSM issue view although Rovo is on. Now the button always shows on checked requests; if `rovo.open` fails, the card shows the manual Chat path. `isEnabled()` result is logged to the browser console for diagnosis.
 - Nov 15: Trigger skipped requests created by Load demo data (FHD-2, FHD-3: no trigger logs; only manual checks). Cause: trigger `filter.ignoreSelf: true` drops events caused by the app, and demo requests are created through the app. Fix: `ignoreSelf: false` (no loop: only "created" events, Tessra never creates issues there) + demo requests are checked right after creation.
 - Nov 15: Card said "Nothing suspicious today" on requests that were never checked. Now: auto-check when the card opens in the watched project; "Not checked yet" + button otherwise; "Nothing suspicious" only after a real check found no bank details.
 - Nov 15: Card was a fixed-height box with inner scrolling (`viewportSize: medium`). Removed so the panel grows with content. New layout: badge + headline + ONE next action on top; reasons / call script / account details / activity collapsible; resolved requests collapse the original check.
