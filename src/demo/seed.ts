@@ -47,3 +47,40 @@ export function demoSuppliers(today: Date): Supplier[] {
     },
   ];
 }
+
+export interface DemoRequest {
+  summary: string;
+  description: string;
+}
+
+/** The two demo requests. Fake senders, documented example IBANs (PL and GB). */
+export function demoRequests(): DemoRequest[] {
+  return [
+    {
+      summary: 'Bank details update - Northwind Supplies',
+      description: [
+        'Forwarded email:',
+        'From: Accounts <accounts@northwind-suppiles.example>',
+        'Reply-To: northwind.finance@mailbox.example',
+        '',
+        'Hello, urgent: our bank has changed. Please pay the next invoice to our new account today.',
+        'IBAN: PL61 1090 1014 0000 0712 1981 2874',
+        'SWIFT: WBKPPLPP',
+        'This is confidential, keep this between us while we finish our audit.',
+        'Accounts team, Northwind Supplies',
+      ].join('\n'),
+    },
+    {
+      summary: 'New bank details - Brightline Logistics',
+      description: [
+        'Forwarded email:',
+        'From: Finance <finance@brightline-logistics.example>',
+        '',
+        'We have moved our business account to a new bank. From next month, please pay:',
+        'IBAN: GB33 BUKB 2020 1555 5555 55',
+        'Happy to confirm by phone on the usual number.',
+        'Finance team, Brightline Logistics',
+      ].join('\n'),
+    },
+  ];
+}

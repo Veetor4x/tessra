@@ -25,9 +25,9 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 
 ### Nov 20–24: rules + trigger
 - [x] Rules engine (pure TS) + Vitest tests: domain, iban, timing, contacts, frequency, engine, plus `parse.ts` (From/Reply-To, IBAN/account/SWIFT/phone, supplier match) — 77 tests
-- [~] Trigger on issue created (chosen project + request type) — deployed; live test on the site pending
-- [~] Verdict 🔴/🟡/🟢 + max 3 reasons stored; label `tessra-hold`; short **internal** comment (JSM REST comments are public by default) — deployed; live test pending
-- [ ] "Load demo data" also creates the two demo requests (Northwind scam + Brightline legit) so the demo needs no typing
+- [x] Trigger on issue created (chosen project + request type) — verified on FHD-1 (~2 min)
+- [~] Verdict 🔴/🟡/🟢 + max 3 reasons stored; label `tessra-hold`; short **internal** comment (JSM REST comments are public by default) — verified; comment hidden from the customer. Label is set but JSM's issue view only shows fields in the request type's layout, so the card shows the hold state itself
+- [x] "Load demo data" also creates the two demo requests (Northwind scam + Brightline legit) via the JSM API (asUser, new scope `write:servicedesk-request`) — live test pending
 - [ ] Contact-change requests (new phone/email only, no bank details) are not caught yet; decide: catch them too, or keep scope to bank changes
 
 ### Nov 25–Dec 1: Tessra card
@@ -55,6 +55,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
   - [ ] Demo mode toggle: show "Demo mode" label right next to the toggle
   - [ ] "Load demo data" → "Reload demo data" (secondary button) once loaded
   - [ ] Auto-pick Confluence space: prefer a non-personal space
+- [ ] Hold comment: drop the "Tessra:" prefix (the author name already says tessra)
 - [ ] Payment-run check (NICE 2)
 - [ ] Queue page + "Protected this quarter" counter (NICE 3)
 - [ ] Lock it down mode (NICE 4)
@@ -69,7 +70,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ## MVP features (section 3)
 ### MUST
 1. [x] Setup page
-2. [~] Catch + Check (trigger + rules engine) — built, live test pending
+2. [x] Catch + Check (trigger + rules engine)
 3. [ ] Tessra card
 4. [ ] Audit log + Proof pack
 5. [ ] Rovo agent + actions + skill

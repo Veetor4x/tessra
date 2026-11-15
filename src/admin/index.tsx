@@ -98,10 +98,18 @@ const App = () => {
 
   const loadDemo = async () => {
     setBusy('demo');
-    const res = await call<Result<{ imported: number }>>('loadDemoData');
+    const res = await call<Result<{ imported: number; requestKeys: string[]; requestError: string | null }>>('loadDemoData');
     setBusy(null);
     if (isError(res)) return setNotice({ appearance: 'error', text: res.error });
-    setNotice({ appearance: 'success', text: `Demo data loaded: ${res.imported} suppliers. Demo mode is on.` });
+    const base = `Demo data loaded: ${res.imported} suppliers. Demo mode is on.`;
+    if (res.requestError) {
+      setNotice({ appearance: 'warning', text: `${base} But the demo requests could not be created: ${res.requestError}` });
+    } else {
+      setNotice({
+        appearance: 'success',
+        text: `${base} Created demo requests ${res.requestKeys.join(' and ')}. Tessra checks them within about 3 minutes.`,
+      });
+    }
     await load();
   };
 

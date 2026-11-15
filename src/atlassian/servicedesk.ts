@@ -45,3 +45,19 @@ export async function getRequestTypeId(issueKey: string): Promise<string | null>
   const body = await getJson<{ requestTypeId?: string }>(res);
   return body.requestTypeId ?? null;
 }
+
+/** Create a JSM request as the current user. Returns the new issue key. */
+export async function createRequest(
+  serviceDeskId: string,
+  requestTypeId: string,
+  summary: string,
+  description: string,
+): Promise<string> {
+  const res = await api.asUser().requestJira(route`/rest/servicedeskapi/request`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ serviceDeskId, requestTypeId, requestFieldValues: { summary, description } }),
+  });
+  if (!res.ok) throw new Error(`Create request returned ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return ((await res.json()) as { issueKey: string }).issueKey;
+}

@@ -4,9 +4,9 @@ import { describeChanges, InputError, parseSettingsInput } from '../storage/sett
 import { listSuppliers, saveSuppliers } from '../storage/suppliers';
 import { parseSuppliersCsv } from '../storage/supplierCsv';
 import { appendAudit, listAudit } from '../storage/audit';
-import { listRequestTypes, listServiceDesks } from '../atlassian/servicedesk';
+import { createRequest, listRequestTypes, listServiceDesks } from '../atlassian/servicedesk';
 import { listSpaces } from '../atlassian/confluence';
-import { demoSuppliers } from '../demo/seed';
+import { demoRequests, demoSuppliers } from '../demo/seed';
 
 // MUST 1: setup page resolvers. jira:adminPage is only shown to Jira admins.
 // Every change is written to the audit log under scope "settings".
@@ -108,6 +108,30 @@ resolver.define('importSuppliers', async ({ payload, context }) =>
   }),
 );
 
+/**
+ * Creates the demo requests in the watched project. Uses the chosen request type, or else the
+ * first request type that accepts a summary + description.
+ */
+async function createDemoRequests(projectKey: string | null, requestTypeId: string | null): Promise<string[]> {
+  if (!projectKey) throw new Error('Pick a Jira Service Management project first, then load demo data again.');
+  const desk = (await listServiceDesks()).find((d) => d.projectKey === projectKey);
+  if (!desk) throw new Error(`Project ${projectKey} is not a Jira Service Management project you can see.`);
+  const typeIds = requestTypeId ? [requestTypeId] : (await listRequestTypes(desk.id)).map((t) => t.id).slice(0, 5);
+  const [first, ...rest] = demoRequests();
+
+  let lastError: unknown = new Error('This project has no request types.');
+  for (const typeId of typeIds) {
+    try {
+      const keys = [await createRequest(desk.id, typeId, first.summary, first.description)];
+      for (const r of rest) keys.push(await createRequest(desk.id, typeId, r.summary, r.description));
+      return keys;
+    } catch (e) {
+      lastError = e; // e.g. this request type has no description field: try the next one
+    }
+  }
+  throw lastError;
+}
+
 resolver.define('loadDemoData', async ({ context }) =>
   safe(async () => {
     const suppliers = demoSuppliers(new Date());
@@ -127,8 +151,19 @@ resolver.define('loadDemoData', async ({ context }) =>
       }
     }
     await saveSettings(settings);
-    await appendAudit('settings', actor(context), 'demo.loaded', `${suppliers.length} demo suppliers; demo mode on`);
-    return { settings, imported: suppliers.length };
+
+    // Create the two demo requests so the trigger checks them (takes up to ~3 min).
+    let requestKeys: string[] = [];
+    let requestError: string | null = null;
+    try {
+      requestKeys = await createDemoRequests(settings.projectKey, settings.requestTypeId);
+    } catch (e) {
+      console.error('Demo requests failed', e);
+      requestError = (e as Error).message;
+    }
+    const made = requestKeys.length ? `; requests ${requestKeys.join(', ')}` : '';
+    await appendAudit('settings', actor(context), 'demo.loaded', `${suppliers.length} demo suppliers; demo mode on${made}`);
+    return { settings, imported: suppliers.length, requestKeys, requestError };
   }),
 );
 
