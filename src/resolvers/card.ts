@@ -1,10 +1,135 @@
 import Resolver from '@forge/resolver';
+import { getCheck, saveCheck } from '../storage/checks';
+import { addVerifiedBank, freezeSupplier, getSupplier } from '../storage/suppliers';
+import { getSettings } from '../storage/settings';
+import { appendAudit, listAudit } from '../storage/audit';
+import { addInternalComment, addLabel, getUserNames, removeLabel } from '../atlassian/jira';
+import { allowedActions, applyAction, callScript, parseAction, WorkflowError } from '../card/workflow';
+import { outcomeComment } from '../rules/comment';
+import { money } from '../rules/facts';
+import { HOLD_LABEL, runCheck, tryStep } from '../triggers/runCheck';
+import type { Check, Supplier } from '../types';
 
-// MUST 3 (Tessra card). Skeleton: one ping resolver. Built Nov 25 - Dec 1.
+// MUST 3: Tessra card resolvers. The issue key and the user always come from the
+// Forge context, never from the browser. Separation of duties is enforced here.
+
 const resolver = new Resolver();
 
-resolver.define('ping', ({ context }) => {
-  return { ok: true, issueKey: context.extension?.issue?.key ?? null };
-});
+interface Ctx {
+  accountId?: string;
+  extension?: { issue?: { key?: string } };
+}
+
+function who(context: Ctx): { issueKey: string; me: string } {
+  const issueKey = context.extension?.issue?.key;
+  const me = context.accountId;
+  if (!issueKey || !me) throw new WorkflowError('Open this from a Jira issue while logged in.');
+  return { issueKey, me };
+}
+
+async function safe<T>(fn: () => Promise<T>): Promise<T | { error: string }> {
+  try {
+    return await fn();
+  } catch (e) {
+    if (!(e instanceof WorkflowError)) console.error(e);
+    return { error: e instanceof WorkflowError ? e.message : `Something went wrong: ${(e as Error).message}` };
+  }
+}
+
+const paymentAmount = (s: Supplier | undefined) =>
+  s?.nextPaymentAmount != null ? money(s.nextPaymentAmount, s.currency) : null;
+
+/** Everything the card shows. Bank details are last 4 only. */
+async function view(issueKey: string, me: string, check: Check | null) {
+  const settings = await getSettings();
+  const supplier = check?.supplierId ? await getSupplier(check.supplierId) : undefined;
+  const current = supplier?.bankHistory[supplier.bankHistory.length - 1];
+  const ids = [check?.requesterId, check?.callerId, check?.approverId, me].filter((x): x is string => !!x);
+  const audit = check ? await listAudit(issueKey, 20) : [];
+  const names = await getUserNames([...ids, ...audit.map((a) => a.actorId).filter((a) => a !== 'tessra')]);
+  return {
+    issueKey,
+    me,
+    demoMode: settings.demoMode,
+    check,
+    supplier: supplier
+      ? {
+          name: supplier.name,
+          phoneOnFile: supplier.phoneOnFile,
+          country: supplier.country,
+          status: supplier.status,
+          currentBank: current ? { last4: current.ibanLast4, country: current.country } : null,
+          nextPayment: paymentAmount(supplier),
+          nextPaymentDate: supplier.nextPaymentDate,
+        }
+      : null,
+    allowed: check ? allowedActions(check, me, settings.demoMode) : null,
+    script: check ? callScript(check.supplierName ?? 'the supplier', supplier?.phoneOnFile ?? '', check.facts.newAccountLast4) : [],
+    names,
+    audit,
+  };
+}
+
+resolver.define('getCard', async ({ context }) =>
+  safe(async () => {
+    const { issueKey, me } = who(context as Ctx);
+    return view(issueKey, me, (await getCheck(issueKey)) ?? null);
+  }),
+);
+
+/** Manual check (trigger not run yet, or a request outside the watched project). */
+resolver.define('checkNow', async ({ context }) =>
+  safe(async () => {
+    const { issueKey, me } = who(context as Ctx);
+    const check = await runCheck(issueKey);
+    if (!check) throw new WorkflowError('No bank details found in this request, so there is nothing to check.');
+    return view(issueKey, me, check);
+  }),
+);
+
+resolver.define('act', async ({ payload, context }) =>
+  safe(async () => {
+    const { issueKey, me } = who(context as Ctx);
+    const action = parseAction((payload as { action?: unknown }).action);
+    const check = await getCheck(issueKey);
+    if (!check) throw new WorkflowError('This request has not been checked yet.');
+    const settings = await getSettings();
+    if (action.type === 'approve' && check.supplierId && (await getSupplier(check.supplierId))?.status === 'frozen') {
+      throw new WorkflowError(`${check.supplierName ?? 'This supplier'} is frozen after a scam attempt. Don't approve any change.`);
+    }
+    const next = applyAction(check, action, me, settings.demoMode, new Date().toISOString());
+    await saveCheck(next);
+
+    const detail = action.type === 'call' ? `call: ${action.outcome}` : 'approved';
+    await appendAudit(issueKey, me, action.type === 'call' ? 'call.recorded' : 'change.approved', detail);
+
+    if (next.state === 'scam' || next.state === 'matched') {
+      const supplier = next.supplierId ? await getSupplier(next.supplierId) : undefined;
+      if (next.state === 'scam' && next.supplierId) {
+        await freezeSupplier(next.supplierId);
+        await appendAudit(issueKey, me, 'supplier.frozen', next.supplierName ?? next.supplierId);
+      }
+      if (next.state === 'matched' && next.supplierId && next.facts.newAccountLast4) {
+        await addVerifiedBank(next.supplierId, next.facts.newAccountLast4, next.facts.newBankCountry ?? supplier?.country ?? '??', next.updatedAt.slice(0, 10));
+      }
+      const names = await getUserNames([next.callerId, next.approverId].filter((x): x is string => !!x));
+      const text = outcomeComment(
+        next.state,
+        next.supplierName,
+        paymentAmount(supplier),
+        names[next.callerId ?? ''] ?? 'someone',
+        next.approverId ? names[next.approverId] ?? 'someone' : null,
+        next.calledAt,
+        next.approvedAt,
+      );
+      await tryStep('outcome comment', () => addInternalComment(issueKey, text));
+      await tryStep('labels', async () => {
+        await removeLabel(issueKey, HOLD_LABEL);
+        await addLabel(issueKey, next.state === 'scam' ? 'tessra-scam' : 'tessra-matched');
+      });
+    }
+    return view(issueKey, me, next);
+  }),
+);
 
 export const cardResolver = resolver.getDefinitions();

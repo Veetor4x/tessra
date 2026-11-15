@@ -62,3 +62,26 @@ export async function addInternalComment(issueKey: string, body: string): Promis
   });
   await ok(res, 'Add comment');
 }
+
+export async function removeLabel(issueKey: string, label: string): Promise<void> {
+  const res = await api.asApp().requestJira(route`/rest/api/2/issue/${issueKey}`, {
+    method: 'PUT',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ update: { labels: [{ remove: label }] } }),
+  });
+  await ok(res, 'Remove label');
+}
+
+/** accountId → display name. Unknown users are left out. */
+export async function getUserNames(accountIds: string[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  await Promise.all(
+    [...new Set(accountIds)].map(async (id) => {
+      const res = await api.asApp().requestJira(route`/rest/api/3/user?accountId=${id}`, {
+        headers: { Accept: 'application/json' },
+      });
+      if (res.ok) out[id] = ((await res.json()) as { displayName: string }).displayName;
+    }),
+  );
+  return out;
+}

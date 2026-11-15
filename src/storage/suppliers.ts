@@ -39,3 +39,18 @@ export async function saveSuppliers(suppliers: Supplier[]): Promise<void> {
     }
   }
 }
+
+export async function freezeSupplier(id: string): Promise<Supplier | undefined> {
+  const s = await getSupplier(id);
+  if (!s) return undefined;
+  const frozen = { ...s, status: 'frozen' as const };
+  await kvs.set(PREFIX + id, frozen);
+  return frozen;
+}
+
+/** After a matched check: the verified account becomes the supplier's current bank. */
+export async function addVerifiedBank(id: string, ibanLast4: string, country: string, since: string): Promise<void> {
+  const s = await getSupplier(id);
+  if (!s) return;
+  await kvs.set(PREFIX + id, { ...s, bankHistory: [...s.bankHistory, { ibanLast4, country, since }] });
+}

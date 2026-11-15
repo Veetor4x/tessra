@@ -3,7 +3,7 @@
 Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` to do.
 
 ## Status
-- **Today:** Nov 15. Ahead of plan: setup page done (Nov 16–19 block) and rules + trigger built (Nov 20–24 block); trigger needs a live test on the site.
+- **Today:** Nov 15. Well ahead of plan: setup page, rules + trigger, and a functional card (Nov 25–Dec 1 block) are built. Next: proof pack (Dec 2–5).
 - **Next MVP checkpoint:** Dec 5 (full demo path works end to end)
 - **Behind schedule?** No.
 
@@ -31,11 +31,12 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 - [ ] Contact-change requests (new phone/email only, no bank details) are not caught yet; decide: catch them too, or keep scope to bank changes
 
 ### Nov 25–Dec 1: Tessra card
-- [ ] Issue panel (Custom UI React): verdict, reasons, masked bank details (last 4)
-- [ ] Callback step + call script + outcome buttons
-- [ ] Second approver + separation of duties (server-side; Demo mode bypass)
-- [ ] Scam → supplier Frozen + win message; cleared → 🟢 Matched
-- [ ] Audit log on every action
+- [x] Issue panel (Custom UI React): verdict, reasons, masked bank details (last 4), next payment, hold state pill (the card shows the hold since JSM layouts may hide labels) — deployed, click-through pending
+- [x] Callback step + number on file + call script + outcome buttons ("never asked" asks to confirm first)
+- [x] Second approver + separation of duties (server-side, pure + tested; Demo mode bypass; frozen suppliers can't be approved)
+- [x] Scam → supplier Frozen + win message + label `tessra-scam`; cleared → 🟢 Matched (who/when), new bank added to supplier history, label `tessra-matched`; internal outcome comments
+- [x] Audit log on every action (shown under "Activity" on the card)
+- [x] "Check this request now" button when no check exists yet (trigger delay, or request outside the watched project)
 - **Cut rule:** if the card isn't working by Dec 1, drop all motion except the halves click and skip NICE 3–6.
 
 ### Dec 2–5: proof pack
@@ -71,7 +72,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ### MUST
 1. [x] Setup page
 2. [x] Catch + Check (trigger + rules engine)
-3. [ ] Tessra card
+3. [~] Tessra card — functional, deployed; site click-through pending; motion in polish
 4. [ ] Audit log + Proof pack
 5. [ ] Rovo agent + actions + skill
 
@@ -90,10 +91,12 @@ Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph,
 - Nov 15: Confluence space dropdown empty. Cause: `type=global` filter; new spaces are `knowledge_base` / `collaboration` / `personal`. Now lists all current spaces (paged), personal last; empty or failed lookups show an error box.
 
 ## Mocked
+- Card actions are open to anyone who can see the issue panel (agents). Not limited to a "finance" group yet.
 - Setup page "Lock it down" mode is saved but behaves like "Check with me" (stub until NICE 4).
 - Card, trigger, Rovo actions: skeleton stubs only (return placeholder data).
 
 ## Risks (section 13)
+- Labels: JSM request-type layouts may hide the Labels field, so judges may not see `tessra-hold` on the issue. Use JQL `labels = tessra-hold` or rely on the card.
 - Trigger events can take up to ~3 minutes to arrive; demo script must allow for it (or the card can offer "Check now").
 - Demo request issues not created yet (part of Catch + Check / demo seed follow-up).
 - Rovo not enabled on judges' sites → core works without it.

@@ -1,0 +1,79 @@
+/* Tessra card. Warm paper, ink text, one accent per state. Jira theme tokens when available. */
+:root {
+  --paper: #fbf8f1;
+  --ink: var(--ds-text, #1f2933);
+  --muted: var(--ds-text-subtle, #5b6470);
+  --line: var(--ds-border, #e5dfd2);
+  --red: #b42318;
+  --red-bg: #fdecea;
+  --amber: #b45309;
+  --amber-bg: #fff4e0;
+  --green: #1a7f37;
+  --green-bg: #e7f5ec;
+  --btn: var(--ds-background-neutral, #efeae0);
+}
+html[data-color-mode='dark'] {
+  --paper: var(--ds-surface, #1d2125);
+  --red-bg: #3d1a17;
+  --amber-bg: #3a2a12;
+  --green-bg: #15301f;
+  --red: #ff8f73;
+  --amber: #f5b75f;
+  --green: #7ee2a8;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.card { padding: 12px; display: grid; gap: 12px; }
+h2 { font-size: 15px; margin: 0 0 4px; }
+h3 { font-size: 14px; margin: 8px 0 4px; }
+p { margin: 0; }
+ul, ol { margin: 4px 0 0; padding-left: 20px; }
+.muted { color: var(--muted); }
+.mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; }
+.label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 6px; }
+
+.head { display: flex; align-items: center; gap: 8px; }
+.logo .half-left { fill: var(--ink); }
+.logo .half-right { fill: #c2410c; }
+.pill { margin-left: auto; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.pill-red { color: var(--red); background: var(--red-bg); }
+.pill-amber { color: var(--amber); background: var(--amber-bg); }
+.pill-green { color: var(--green); background: var(--green-bg); }
+
+.banner { font-size: 12px; padding: 6px 8px; border-radius: 6px; background: var(--amber-bg); color: var(--amber); }
+.error { padding: 8px; border-radius: 6px; background: var(--red-bg); color: var(--red); }
+
+.verdict { padding: 10px 12px; border-radius: 8px; border-left: 4px solid; }
+.verdict-red { background: var(--red-bg); border-color: var(--red); }
+.verdict-amber { background: var(--amber-bg); border-color: var(--amber); }
+.verdict-green { background: var(--green-bg); border-color: var(--green); }
+.s-matched .verdict, .s-scam .verdict { opacity: 0.75; }
+
+.outcome { padding: 12px; border-radius: 8px; }
+.outcome-scam { background: var(--red-bg); }
+.outcome-matched { background: var(--green-bg); }
+.outcome-scam h2 { color: var(--red); }
+.outcome-matched h2 { color: var(--green); }
+
+.bank { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.bank div { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.phone { font-size: 15px; }
+
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.confirm { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--btn); color: var(--ink); cursor: pointer; }
+.btn:disabled { opacity: 0.6; cursor: wait; }
+.btn:focus-visible { outline: 2px solid #c2410c; outline-offset: 2px; }
+.btn-good { background: var(--green); border-color: var(--green); color: #fff; }
+.btn-bad { background: var(--red); border-color: var(--red); color: #fff; }
+html[data-color-mode='dark'] .btn-good, html[data-color-mode='dark'] .btn-bad { color: #111; }
+
+.log summary { cursor: pointer; color: var(--muted); }
+.log li { font-size: 12px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .logo path { transition: transform 200ms ease; }
+  .logo.apart .half-left { transform: translateX(-1px); }
+  .logo.apart .half-right { transform: translateX(1px); }
+}

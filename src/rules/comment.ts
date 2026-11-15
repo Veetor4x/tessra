@@ -16,3 +16,29 @@ export function holdComment(verdict: Verdict, reasons: string[], supplierName: s
     `Your move: call ${who} on the number on file (not one from this request). Open the Tessra panel on this request to record the call.`,
   ].join('\n');
 }
+
+const time = (iso?: string | null) => (iso ? iso.slice(11, 16) + ' UTC' : '');
+
+/** Internal comment after the outcome. Names are display names. */
+export function outcomeComment(
+  state: 'scam' | 'matched',
+  supplierName: string | null,
+  amount: string | null,
+  caller: string,
+  approver: string | null,
+  calledAt?: string | null,
+  approvedAt?: string | null,
+): string {
+  const who = supplierName ?? 'The supplier';
+  if (state === 'scam') {
+    return [
+      `Nice catch.${amount ? ` ${amount} stays home.` : ''}`,
+      `${who} said they never asked for this change (called by ${caller} ${time(calledAt)}).`,
+      `${who} is now frozen in Tessra. Don't pay or change any details. Report this request as fraud.`,
+    ].join('\n');
+  }
+  return [
+    `Matched. Pay with confidence.`,
+    `Called by ${caller} ${time(calledAt)} · Approved by ${approver ?? 'unknown'} ${time(approvedAt)}`,
+  ].join('\n');
+}

@@ -54,6 +54,8 @@ export interface Check {
   requesterId: string | null;
   callerId: string | null;
   approverId: string | null;
+  calledAt?: string | null;
+  approvedAt?: string | null;
   createdAt: string;
   updatedAt: string;
 }
