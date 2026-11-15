@@ -32,8 +32,8 @@ async function orEmpty<T>(fn: () => Promise<T[]>, label: string): Promise<{ item
   try {
     return { items: await fn(), error: null };
   } catch (e) {
-    console.warn(label, e);
-    return { items: [], error: `Could not load ${label}. Is it installed on this site?` };
+    console.error(`Could not load ${label}`, e);
+    return { items: [], error: `Could not load ${label}: ${(e as Error).message}` };
   }
 }
 
@@ -61,9 +61,10 @@ resolver.define('getSetup', async () =>
     return {
       settings,
       serviceDesks: desks.items,
-      serviceDesksError: desks.error,
+      serviceDesksError:
+        desks.error ?? (desks.items.length ? null : 'No Jira Service Management projects found that you can see.'),
       spaces: spaces.items,
-      spacesError: spaces.error,
+      spacesError: spaces.error ?? (spaces.items.length ? null : 'No Confluence spaces found that you can see.'),
       suppliers: suppliers.map(supplierSummary),
       audit,
     };

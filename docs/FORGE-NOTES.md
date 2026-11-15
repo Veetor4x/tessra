@@ -23,3 +23,6 @@
 - Adding a scope = major version; deploy with `--approve MAJOR_VERSION_RULE`, then `forge install --upgrade` per product.
 - In a non-TTY shell, run `forge settings set usage-analytics false` once, and pass `--non-interactive`.
 - UI Kit `FilePicker.onChange` gives `{ data, name, size, type }[]`; the resolver accepts base64 data URLs or plain text.
+
+- Confluence v2 `GET /wiki/api/v2/spaces`: don't filter `type=global`. New spaces have types like `knowledge_base`, `collaboration` and `onboarding`.
+- `forge logs -e development` only shows `console.*` output from our functions; an empty result means nothing was logged (no error was thrown).

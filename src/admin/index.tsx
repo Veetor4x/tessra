@@ -26,7 +26,7 @@ import { CSV_HEADER } from '../storage/supplierCsv';
 
 interface ServiceDesk { id: string; projectKey: string; projectName: string }
 interface RequestType { id: string; name: string }
-interface Space { id: string; key: string; name: string }
+interface Space { id: string; key: string; name: string; type: string }
 interface SupplierRow { id: string; name: string; domain: string; country: string; bank: string; status: 'active' | 'frozen' }
 interface Setup {
   settings: Settings;
@@ -72,7 +72,8 @@ const App = () => {
     setRequestTypes([]);
     if (!desk) return;
     call<Result<{ requestTypes: RequestType[] }>>('getRequestTypes', { serviceDeskId: desk.id }).then((res) => {
-      if (!isError(res)) setRequestTypes(res.requestTypes);
+      if (isError(res)) setNotice({ appearance: 'error', text: `Could not load request types: ${res.error}` });
+      else setRequestTypes(res.requestTypes);
     });
   }, [desk?.id]);
 
@@ -124,7 +125,10 @@ const App = () => {
     value: d.projectKey,
   }));
   const typeOptions: Option[] = [ANY_TYPE, ...requestTypes.map((t) => ({ label: t.name, value: t.id }))];
-  const spaceOptions: Option[] = setup.spaces.map((s) => ({ label: `${s.name} (${s.key})`, value: s.key }));
+  const spaceOptions: Option[] = setup.spaces.map((s) => ({
+    label: s.type === 'personal' ? `${s.name} (personal space)` : `${s.name} (${s.key})`,
+    value: s.key,
+  }));
 
   const ready = Boolean(setup.settings.projectKey && setup.settings.confluenceSpaceKey && setup.suppliers.length);
 
@@ -166,12 +170,12 @@ const App = () => {
       <Box xcss={section}>
         <Stack space="space.150">
           <Heading as="h2">1. Where to watch</Heading>
-          {setup.serviceDesksError && <SectionMessage appearance="warning"><Text>{setup.serviceDesksError}</Text></SectionMessage>}
+          {setup.serviceDesksError && <SectionMessage appearance="error" title="Projects unavailable"><Text>{setup.serviceDesksError}</Text></SectionMessage>}
           <Stack space="space.050">
             <Label labelFor="project">Jira Service Management project</Label>
             <Select
               id="project"
-              placeholder="Pick the project where bank-change requests arrive"
+              placeholder={setup.serviceDesksError ? 'Could not load projects (see above)' : 'Pick the project where bank-change requests arrive'}
               options={projectOptions}
               value={projectOptions.find((o) => o.value === draft.projectKey) ?? null}
               onChange={(o: Option | null) => update({ projectKey: o?.value ?? null, requestTypeId: null })}
@@ -195,12 +199,12 @@ const App = () => {
       <Box xcss={section}>
         <Stack space="space.150">
           <Heading as="h2">2. Where to keep proof packs</Heading>
-          {setup.spacesError && <SectionMessage appearance="warning"><Text>{setup.spacesError}</Text></SectionMessage>}
+          {setup.spacesError && <SectionMessage appearance="error" title="Confluence spaces unavailable"><Text>{setup.spacesError}</Text></SectionMessage>}
           <Stack space="space.050">
             <Label labelFor="space">Confluence space</Label>
             <Select
               id="space"
-              placeholder="Pick a space for proof pack pages"
+              placeholder={setup.spacesError ? 'Could not load spaces (see above)' : 'Pick a space for proof pack pages'}
               options={spaceOptions}
               value={spaceOptions.find((o) => o.value === draft.confluenceSpaceKey) ?? null}
               onChange={(o: Option | null) => {

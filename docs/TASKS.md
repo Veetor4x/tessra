@@ -18,7 +18,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 - [x] `forge register` (developer space "Tessra") + `forge deploy -e development` + installed in Jira and Confluence
 
 ### Nov 16–19: setup page + suppliers
-- [x] Setup page (`jira:adminPage`, UI Kit): JSM project + request type, Confluence space, mode, Demo mode toggle, settings audit log (deployed; needs a click-through on the site)
+- [x] Setup page (`jira:adminPage`, UI Kit): JSM project + request type, Confluence space, mode, Demo mode toggle, settings audit log (verified in the browser Nov 15)
 - [x] Supplier storage (KVS) — frozen suppliers stay frozen on re-import
 - [x] CSV import (UI Kit FilePicker; keeps only last 4 of account; per-row errors; tests)
 - [x] "Load demo data" seed (Northwind + Brightline; turns Demo mode on; auto-picks project/space if the site has only one)
@@ -48,6 +48,11 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 
 ### Dec 9–11: polish + NICE
 - [ ] Motion + copy polish (respect `prefers-reduced-motion`)
+- [ ] Setup page polish:
+  - [ ] "Tessra setup" heading appears twice at the top (page title + our Heading)
+  - [ ] Demo mode toggle: show "Demo mode" label right next to the toggle
+  - [ ] "Load demo data" → "Reload demo data" (secondary button) once loaded
+  - [ ] Auto-pick Confluence space: prefer a non-personal space
 - [ ] Payment-run check (NICE 2)
 - [ ] Queue page + "Protected this quarter" counter (NICE 3)
 - [ ] Lock it down mode (NICE 4)
@@ -78,12 +83,14 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ### CUT
 Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph, Marketplace, ERP connectors, dismissal-based tuning, Forge LLMs.
 
+## Fixed bugs
+- Nov 15: Confluence space dropdown empty. Cause: `type=global` filter; new spaces are `knowledge_base` / `collaboration` / `personal`. Now lists all current spaces (paged), personal last; empty or failed lookups show an error box.
+
 ## Mocked
 - Setup page "Lock it down" mode is saved but behaves like "Check with me" (stub until NICE 4).
 - Card, trigger, Rovo actions: skeleton stubs only (return placeholder data).
 
 ## Risks (section 13)
-- Setup page not yet clicked through in a browser (cloud session can't log in to the site) → user checks it; paste any error.
 - Demo request issues not created yet (part of Catch + Check / demo seed follow-up).
 - Rovo not enabled on judges' sites → core works without it.
 - Eligibility (Nigeria) → confirm by email with Devpost/Atlassian.
