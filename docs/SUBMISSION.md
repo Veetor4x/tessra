@@ -14,7 +14,9 @@ Verified Dec 1, 2026 on a fresh site (`tesssra-dev.atlassian.net`): Jira and Con
    - If the Jira install fails on the first try, click **Install** again.
 2. In Jira, create a service project from the **Finance service management** template (any name, e.g. key `FHD`).
 3. In Confluence, create a space for proof packs (any name, e.g. key `FIN`).
-4. Jira ⚙ → **Apps** → **Tessra setup**: click **Allow access**, pick the project and the space, **Save settings**, then **Load demo data**.
+4. Open **Tessra setup**: Jira ⚙ (Settings) → **Apps** → **Tessra setup** in the left sidebar, or go straight to
+   `https://<your-site>.atlassian.net/jira/settings/apps/df844327-1807-4ab7-ad82-a9a155cf3e36/090f67dc-cbfd-4a31-9aca-96b0c9d32f2d`
+   (app ID / production environment ID; replace `<your-site>`). Click **Allow access**, pick the project and the space, **Save settings**, then **Load demo data**.
 5. Open the Northwind request → **Tessra** panel → "they never asked" → see "nice catch". Open the Brightline request → "they confirmed it" → approve → "matched" → **get the proof pack**.
 6. Optional: Jira → **Apps** → **Tessra payment run** → **Try demo payments**.
 7. Optional (sites with Rovo Chat): **Chat** → agent selector → **Browse agents** → enable **Tessra** → ask "Why was this request flagged?".
