@@ -34,3 +34,5 @@
 - Jira `POST /rest/api/3/permissions/check` (classic `read:jira-work`) checks another user's access; Tessra calls it asApp and fails closed.
 - `@forge/bridge` `rovo.open({ type: 'forge', agentKey, agentName, prompt })` opens Rovo chat with our agent; Don't gate UI on `rovo.isEnabled()`: in the JSM issue view it did not return true although Rovo was on. Call `rovo.open` and handle the error.
 - Custom UI: open links with `router.open(url)` (bridge), not `<a target=_blank>`. Wrap bridge calls (`router.open`, `rovo.open`) in a timeout: they can hang instead of rejecting.
+- `forge site provision --non-interactive`: demo site with enterprise Jira, JSM, Confluence and Rovo; 90 days; one per developer; the name is assigned (ours: one-atlas-kepb). It can take over 15 minutes; re-run the command to see status. Docs don't promise Rovo is on by default.
+- The Rovo agent tutorial: open **Chat** in the top menu, then Agent selector, then **Browse Agents**, find the agent, click **Enable**, then select it.

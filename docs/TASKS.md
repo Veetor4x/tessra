@@ -3,7 +3,8 @@
 Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` to do.
 
 ## Status
-- **Today:** Nov 15. All 5 MUSTs built (Rovo pending a chat test) + NICE 1. Way ahead of plan. Next: NICE 2 payment-run check, or polish.
+- **Today:** Dec 1. All 5 MUSTs built (Rovo pending a chat test on the demo site) + NICE 1. Ahead of plan (MVP checkpoint is Dec 5).
+- **Sites:** dev `tessra-dev.atlassian.net` (no Rovo Chat). Demo `one-atlas-kepb.atlassian.net` (from `forge site provision`: Jira, JSM, Confluence, Rovo; expires 2027-03-01). Both have the development build installed (Jira + Confluence).
 - **Next MVP checkpoint:** Dec 5 (full demo path works end to end)
 - **Behind schedule?** No.
 
@@ -63,7 +64,8 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 - [ ] Parse forwarded emails (NICE 5)
 
 ### Dec 12–22
-- [ ] Dec 12: install test on a SECOND fresh dev site via the install link
+- [~] Dec 1: fresh-site test on the demo site via `forge install` (CLI). Setup + demo flow on that site pending.
+- [ ] Dec 12: install test on a SECOND fresh site via the **distribution/install link** (production deploy), as judges will
 - [ ] Dec 13–14: feature freeze, README + setup instructions
 - [ ] Dec 15–20: bug fixes only
 - [ ] Dec 21: submit (Dec 22 = buffer)
@@ -101,6 +103,7 @@ Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph,
 - Card, trigger, Rovo actions: skeleton stubs only (return placeholder data).
 
 ## Risks (section 13)
+- Rovo Chat not available on tessra-dev (site from go.atlassian.com/cloud-dev): use the demo site for Rovo tests and the video. Judges' sites may lack Rovo Chat too, so the core must keep working without it (it does).
 - Labels: JSM request-type layouts may hide the Labels field, so judges may not see `tessra-hold` on the issue. Use JQL `labels = tessra-hold` or rely on the card.
 - Trigger events can take up to ~3 minutes to arrive; demo script must allow for it (or the card can offer "Check now").
 - Demo request issues not created yet (part of Catch + Check / demo seed follow-up).
