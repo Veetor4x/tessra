@@ -2,9 +2,10 @@
 export function Reveal({ text, delay = 0, className = '' }: { text: string; delay?: number; className?: string }) {
   return (
     <span className={`reveal ${className}`}>
-      {text.split(' ').map((w, i) => (
+      {text.split(' ').map((w, i, all) => (
         <span key={i} style={{ animationDelay: `${delay + i * 90}ms` }}>
-          {w}&nbsp;
+          {w}
+          {i < all.length - 1 ? '\u00a0' : null}
         </span>
       ))}
     </span>

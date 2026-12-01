@@ -5,16 +5,16 @@
 Tessra stops supplier bank-detail-change fraud inside Jira Service Management. Built on Atlassian Forge with Rovo for Codegeist 2026.
 
 ## The problem
-Business email compromise cost US businesses **$3.05B in 2025** (FBI IC3, 2025 Internet Crime Report). The classic move: an email that looks like it comes from a real supplier asks finance to pay the next invoice to a new bank account. The supplier is real. The invoice is real. Only the account changes, and the money goes to the scammer.
+Business email compromise cost **$3.05B in 2025** ([FBI IC3 2025 Internet Crime Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf)). The classic move: an email that looks like it comes from a real supplier asks finance to pay the next invoice to a new bank account. The supplier is real. The invoice is real. Only the account changes, and the money goes to the scammer.
 
 ## What it does
 - **Catch:** a new request in your finance service project is picked up automatically.
 - **Check:** rules flag look-alike domains, new bank countries, pressure words, timing and recent contact changes. Verdict 🔴 / 🟡 / 🟢 with at most 3 reasons.
 - **Call:** the card gives the number already on file and a short call script. Never a number from the request.
-- **Approve:** a second person approves. Requester, caller and approver must be different people (enforced on the server).
+- **Approve:** a second person approves, never the requester or the caller (enforced on the server).
 - **Prove:** one click saves a proof pack page in Confluence with the full audit trail.
 
-A scam freezes the supplier. The **payment-run check** blocks any payment to a frozen supplier, an unknown supplier, a never-verified account or a change still on hold. Bank details are **masked to the last 4** everywhere.
+Confirm a scam and the supplier is frozen. The **payment-run check** blocks any payment to a frozen supplier, an unknown supplier, a never-verified account or a change still on hold. Account numbers are **masked to the last 4 digits** everywhere.
 
 | On hold | Matched | Proof pack |
 |---|---|---|
@@ -29,7 +29,7 @@ A scam freezes the supplier. The **payment-run check** blocks any payment to a f
 Tessra works fully **without** Rovo. Rules decide; Rovo only explains.
 
 ## Built with
-- Atlassian Forge, **Runs on Atlassian**: no egress, no external services, no tracking.
+- Atlassian Forge, **Runs on Atlassian**: data never leaves Atlassian, no external services, no tracking.
 - Trigger on issue created, Custom UI issue panel (React + Vite), UI Kit admin and payment-run pages.
 - Jira, Jira Service Management and Confluence REST APIs; Forge KVS storage.
 - TypeScript rules engine: pure functions, **128 tests** (Vitest).
@@ -51,7 +51,7 @@ JSM request (portal / email / demo)
  Rovo agent + actions + skill · rovo:mcp ───┘ (read-only)
 ```
 
-## Install (judges)
+## Install
 Use the install link and follow the 5-minute setup in [docs/SUBMISSION.md](docs/SUBMISSION.md#judge-setup-about-5-minutes).
 
 ## Run locally

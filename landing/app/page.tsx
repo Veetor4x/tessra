@@ -3,14 +3,15 @@ import { Ticker } from '@/components/Ticker';
 import { Reveal } from '@/components/Reveal';
 
 const REPO = 'https://github.com/Veetor4x/tessra';
-const INSTALL = `${REPO}#install-judges`;
+const INSTALL = `${REPO}#install`;
+const IC3 = 'https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf';
 const PRIVACY = 'https://gist.github.com/Veetor4x/aae0f6819a285a266e60d9b7dfecdc80';
 
 const STEPS = [
   ['catch', 'A bank-change request lands in Jira Service Management. Tessra picks it up.'],
   ['check', 'Look-alike domain, new bank country, pressure words, timing. Max 3 reasons.'],
   ['call', 'Call the number already on file. Never a number from the email.'],
-  ['approve', 'A second person signs off. Requester, caller and approver differ.'],
+  ['approve', 'A second person approves — never the requester or the caller.'],
   ['prove', 'One click: a proof pack in Confluence with the full audit trail.'],
 ];
 
@@ -59,7 +60,10 @@ export default function Page() {
             <p className="headline normal-case text-6xl md:text-7xl">
               <Ticker to={3.05} />
             </p>
-            <p className="mt-3 font-mono text-xs text-grid">lost to business email compromise in 2025 · FBI IC3</p>
+            <p className="mt-3 font-mono text-xs text-grid">
+              lost to business email compromise in 2025 ·{' '}
+              <a href={IC3} className="underline underline-offset-2 hover:text-paper">FBI IC3</a>
+            </p>
             <p className="mt-6 max-w-sm text-paper/80">
               The supplier is real. The invoice is real. Only the bank account changes.
             </p>
@@ -95,7 +99,7 @@ export default function Page() {
             ))}
           </ol>
           <p className="mt-6 font-mono text-xs text-muted">
-            a scam freezes the supplier · the payment-run check blocks frozen and unverified accounts · accounts masked to the last 4
+            confirm a scam → the supplier is frozen · the payment-run check blocks frozen and unverified accounts · account numbers masked to the last 4 digits
           </p>
         </div>
       </section>
@@ -105,9 +109,9 @@ export default function Page() {
         <div className="mx-auto grid max-w-5xl gap-8 px-6 py-16 md:grid-cols-2">
           <h2 className="headline text-3xl">built on forge + rovo</h2>
           <ul className="grid gap-2 font-mono text-sm">
-            <li>— runs on atlassian: no egress, no tracking</li>
+            <li>— runs on atlassian: data never leaves atlassian, no tracking</li>
             <li>— jira service management, jira, confluence</li>
-            <li>— rovo agent, 3 read-only actions, skill, mcp</li>
+            <li>— a rovo agent that explains any flag, read-only</li>
             <li>— works fully without rovo. rules decide; rovo explains</li>
           </ul>
         </div>
