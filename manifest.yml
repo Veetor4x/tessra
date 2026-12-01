@@ -101,7 +101,8 @@ modules:
   # NICE 1: same actions as MCP tools (max one rovo:mcp per app).
   rovo:mcp:
     - key: tessra-mcp
-      name: Tessra
+      # Distinct name: Rovo lists the MCP server next to the agent.
+      name: Tessra tools (MCP)
       tools:
         - get-risk-report
         - get-supplier-history

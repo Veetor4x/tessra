@@ -1,11 +1,11 @@
 // MUST 5: Rovo actions. Read-only, masked, and the same data the card shows.
 // Inputs come from the model, so they are validated and never used for authorization:
-// the user comes from context.principal and access is checked against Jira permissions.
+// access is checked by reading the issue/project AS the invoking user (Jira's own permissions).
 import { getCheck } from '../storage/checks';
 import { getSupplier, listSuppliers } from '../storage/suppliers';
 import { getSettings } from '../storage/settings';
 import { listChecksForSupplier } from '../storage/checksList';
-import { canBrowse, getUserNames } from '../atlassian/jira';
+import { getUserNames, userCanSee, type Access } from '../atlassian/jira';
 import { explainFacts, findSupplier, ISSUE_KEY_RE, riskReport, supplierHistory } from './reports';
 
 interface ActionPayload {
@@ -19,6 +19,13 @@ interface ActionContext {
 
 const refuse = (message: string) => ({ ok: false, message });
 
+const CONSENT =
+  'Tessra needs your permission first: open the Tessra panel on any request, click "Allow access", then ask again.';
+
+function denied(access: Access, what: string) {
+  return refuse(access === 'needs_consent' ? CONSENT : what);
+}
+
 /** Issue key from the input, else the issue the user is looking at. */
 function issueKeyFrom(payload: ActionPayload): string | null {
   const raw = payload.issueKey ?? payload.context?.jira?.issueKey;
@@ -29,10 +36,9 @@ function issueKeyFrom(payload: ActionPayload): string | null {
 async function loadCheck(payload: ActionPayload, context: ActionContext) {
   const issueKey = issueKeyFrom(payload);
   if (!issueKey) return { error: refuse('Tell me which request, for example FHD-2.') };
-  const accountId = context?.principal?.accountId;
-  if (!accountId || !(await canBrowse(accountId, { issueKey }))) {
-    return { error: refuse(`I can't find ${issueKey}, or you don't have access to it.`) };
-  }
+  if (!context?.principal?.accountId) return { error: refuse('Tessra could not tell who is asking.') };
+  const access = await userCanSee({ issueKey });
+  if (access !== 'yes') return { error: denied(access, `I can't find ${issueKey}, or you don't have access to it.`) };
   const check = await getCheck(issueKey);
   if (!check) {
     return {
@@ -72,10 +78,10 @@ export async function getSupplierHistory(payload: ActionPayload, context: Action
     if (!name.trim()) return refuse('Tell me the supplier name, for example Northwind Supplies.');
     // Supplier data belongs to the finance team: only people who can see the watched project.
     const { projectKey } = await getSettings();
-    const accountId = context?.principal?.accountId;
-    if (!projectKey || !accountId || !(await canBrowse(accountId, { projectKey }))) {
-      return refuse("You don't have access to Tessra's supplier records.");
-    }
+    if (!projectKey) return refuse('Tessra is not set up yet: pick a project on the Tessra setup page.');
+    if (!context?.principal?.accountId) return refuse('Tessra could not tell who is asking.');
+    const access = await userCanSee({ projectKey });
+    if (access !== 'yes') return denied(access, "You don't have access to Tessra's supplier records.");
     const supplier = findSupplier(name, await listSuppliers());
     if (!supplier) return refuse(`Tessra has no supplier called "${name}".`);
     return { ok: true, ...supplierHistory(supplier, await listChecksForSupplier(supplier.id)) };

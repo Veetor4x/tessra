@@ -86,44 +86,36 @@ export async function getUserNames(accountIds: string[]): Promise<Record<string,
   return out;
 }
 
+export type Access = 'yes' | 'no' | 'needs_consent';
+
 /**
- * Can this user browse the issue (or project)? Asked as the app via Jira's bulk permission
- * check, so it works where no user token exists (Rovo actions). Fails closed.
+ * Can the CURRENT user (the person talking to Rovo) see this issue or project?
+ * Read as that user, so Jira applies their real permissions. (Checking another user's
+ * permissions as the app needs Administer Jira: it returned 403.) Fails closed.
  */
-export async function canBrowse(accountId: string, target: { issueKey?: string; projectKey?: string }): Promise<boolean> {
+export async function userCanSee(target: { issueKey?: string; projectKey?: string }): Promise<Access> {
   try {
-    let body: object;
-    if (target.issueKey) {
-      const res = await api.asApp().requestJira(route`/rest/api/2/issue/${target.issueKey}?fields=project`, {
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) return false;
-      const issue = (await res.json()) as { id: string };
-      body = { accountId, projectPermissions: [{ permissions: ['BROWSE_PROJECTS'], issues: [Number(issue.id)] }] };
-    } else if (target.projectKey) {
-      const res = await api.asApp().requestJira(route`/rest/api/3/project/${target.projectKey}`, {
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) return false;
-      const project = (await res.json()) as { id: string };
-      body = { accountId, projectPermissions: [{ permissions: ['BROWSE_PROJECTS'], projects: [Number(project.id)] }] };
-    } else {
-      return false;
-    }
-    const res = await api.asApp().requestJira(route`/rest/api/3/permissions/check`, {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) {
-      console.error(`Permission check returned ${res.status}`);
-      return false;
-    }
-    const out = (await res.json()) as { projectPermissions?: { issues?: number[]; projects?: number[] }[] };
-    const granted = out.projectPermissions?.[0];
-    return Boolean(granted && ((granted.issues?.length ?? 0) > 0 || (granted.projects?.length ?? 0) > 0));
+    const res = target.issueKey
+      ? await api.asUser().requestJira(route`/rest/api/3/issue/${target.issueKey}?fields=summary`, {
+          headers: { Accept: 'application/json' },
+        })
+      : target.projectKey
+        ? await api.asUser().requestJira(route`/rest/api/3/project/${target.projectKey}`, {
+            headers: { Accept: 'application/json' },
+          })
+        : null;
+    if (!res) return 'no';
+    if (!res.ok) console.info(`Access check as user returned ${res.status}`);
+    return res.ok ? 'yes' : 'no';
   } catch (e) {
-    console.error('Permission check failed', e);
-    return false;
+    // The user has not yet allowed Tessra to act as them (Forge "Allow access" consent).
+    const name = (e as { name?: string; code?: string })?.name ?? '';
+    const text = `${name} ${(e as Error)?.message ?? ''}`;
+    if (/NEEDS_AUTHENTICATION|NeedsAuthentication|consent|authenticat/i.test(text)) {
+      console.info('Access check as user needs consent', text.slice(0, 200));
+      return 'needs_consent';
+    }
+    console.error('Access check as user failed', e);
+    return 'no';
   }
 }
