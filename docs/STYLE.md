@@ -16,7 +16,7 @@ Long text only where it matters (reasons, call script).
 | muted | `#444441` | muted text |
 | grid | `#D9D4C7` | grid lines (dashed) |
 
-Dark mode (Jira dark theme): paper → dark ink surface, ink → paper text. Keep blue / red / green.
+Dark mode (Jira dark theme): paper → dark ink surface, ink → paper text. Keep blue / red / green, except: headline second half and links use lighter blue `#8C97FF` (dark mode only) for contrast. Primary buttons stay `#2B3BFF`.
 
 ## Type
 - Headlines: system sans, weight 500, letter-spacing `-0.04em`, **lowercase**.
