@@ -67,7 +67,9 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 
 ### Dec 12–22
 - [~] Dec 1: fresh-site test on the demo site via `forge install` (CLI). Setup + demo flow on that site pending.
-- [ ] Dec 12: install test on a SECOND fresh site via the **distribution/install link** (production deploy), as judges will
+- [x] Dec 1: production deploy (v2.0.0, Runs on Atlassian eligible)
+- [ ] Enable Sharing in the developer console (by hand), copy the install link
+- [ ] Install via the link on `tesssra-dev.atlassian.net` (3 s's; JSM + Confluence present, empty) and run the full demo there, as judges will
 - [ ] Dec 13–14: feature freeze, README + setup instructions
 - [ ] Dec 15–20: bug fixes only
 - [ ] Dec 21: submit (Dec 22 = buffer)
