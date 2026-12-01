@@ -147,3 +147,11 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# --- Tessra / Forge (CLAUDE.md section 9) ---
+.env*
+node_modules
+dist
+static/card/build
+static/card/dist
+.forge/

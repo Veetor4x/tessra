@@ -1,0 +1,157 @@
+# Tessra: Forge manifest. Module names verified against developer.atlassian.com on 2026-11-15
+# (see docs/FORGE-NOTES.md).
+app:
+  id: ari:cloud:ecosystem::app/df844327-1807-4ab7-ad82-a9a155cf3e36
+  runtime:
+    name: nodejs22.x
+
+modules:
+  # MUST 1: setup page (UI Kit). Shows as "Tessra setup" under Apps in the Jira admin settings sidebar.
+  jira:adminPage:
+    - key: tessra-setup
+      resource: admin
+      render: native
+      title: Tessra setup
+      resolver:
+        function: admin-resolver
+
+  # NICE 2: payment-run check, for the finance team (Apps menu), not admins.
+  jira:globalPage:
+    - key: tessra-payment-run
+      resource: payrun
+      render: native
+      title: Tessra payment run
+      resolver:
+        function: payrun-resolver
+
+  # MUST 3: the Tessra card (Custom UI).
+  jira:issuePanel:
+    - key: tessra-card
+      resource: card
+      title: Tessra
+      icon: resource:card;tessra.svg
+      resolver:
+        function: card-resolver
+
+  # MUST 2: catch new requests.
+  trigger:
+    - key: tessra-on-issue-created
+      function: on-request-created
+      events:
+        - avi:jira:created:issue
+      filter:
+        # false: requests created by Tessra itself (Load demo data) must be checked too.
+        # No loop risk: this only fires on "created", and Tessra never creates issues here.
+        ignoreSelf: false
+
+  # MUST 5: Rovo (optional layer; the core works without it).
+  rovo:agent:
+    - key: tessra-agent
+      name: Tessra
+      description: Explains why a supplier bank-detail change was flagged, shows masked supplier bank history, and gives the next safe step. Read-only.
+      prompt: resource:prompts;tessra-agent.md
+      conversationStarters:
+        - Why was this request flagged?
+        - What should I do next on this request?
+        - Show Northwind Supplies' bank history
+      followUpPrompt: Suggest up to 3 short follow-up questions about this request, its supplier, or the next safe step. Never suggest approving or paying.
+      actions:
+        - get-risk-report
+        - get-supplier-history
+        - explain-flag
+      skills:
+        - bank-change-verification
+
+  rovo:skill:
+    - key: bank-change-verification
+      source:
+        dir: skills/bank-change-verification
+      dependencies:
+        tools:
+          - get-risk-report
+          - get-supplier-history
+          - explain-flag
+
+  action:
+    - key: get-risk-report
+      name: Get risk report
+      function: rovo-get-risk-report
+      actionVerb: GET
+      description: Get Tessra's check of a bank-detail change request - verdict, up to 3 reasons, status, masked accounts (last 4), next payment, caller/approver and next safe step. Use for "what is going on" or "what next".
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira request key, for example FHD-2. Leave empty to use the request the user is viewing.
+    - key: get-supplier-history
+      name: Get supplier history
+      function: rovo-supplier-history
+      actionVerb: GET
+      description: Get a supplier's Tessra record - status (active or frozen), country, phone on file, masked bank history (last 4) and recent bank-change requests. Use for questions about a supplier by name.
+      inputs:
+        supplierName:
+          title: Supplier name
+          type: string
+          required: true
+          description: The supplier name, for example Northwind Supplies.
+    - key: explain-flag
+      name: Explain flag
+      function: rovo-explain-flag
+      actionVerb: GET
+      description: Get why Tessra flagged a request as a ready 2-sentence answer (what looks wrong, then the next safe step), plus verdict and reasons. Use for "why was this flagged" or "explain this".
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: false
+          description: The Jira request key, for example FHD-2. Leave empty to use the request the user is viewing.
+
+  # NICE 1: same actions as MCP tools (max one rovo:mcp per app).
+  rovo:mcp:
+    - key: tessra-mcp
+      # Distinct name: Rovo lists the MCP server next to the agent.
+      name: Tessra tools (MCP)
+      tools:
+        - get-risk-report
+        - get-supplier-history
+        - explain-flag
+
+  function:
+    - key: admin-resolver
+      handler: index.adminResolver
+    - key: card-resolver
+      handler: index.cardResolver
+    - key: payrun-resolver
+      handler: index.payrunResolver
+    - key: on-request-created
+      handler: index.onRequestCreated
+    - key: rovo-get-risk-report
+      handler: index.getRiskReport
+    - key: rovo-supplier-history
+      handler: index.getSupplierHistory
+    - key: rovo-explain-flag
+      handler: index.explainFlag
+
+resources:
+  - key: admin
+    path: src/admin/index.tsx
+  - key: card
+    path: static/card/build
+  - key: payrun
+    path: src/payrun/index.tsx
+  - key: prompts
+    path: prompts
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - read:confluence-space.summary
+    - read:space:confluence
+    - write:page:confluence
+    - read:chat:rovo
