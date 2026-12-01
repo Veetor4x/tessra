@@ -7,5 +7,4 @@
 5. clip5.mp4 - Tessra payment run: try demo payments, 3 blocked
 6. clip6.mp4 - Rovo in Jira: Tessra agent, "Invoking tool: Explain flag", answer
 
-Privacy: blur any email address, and blur or replace the real name "Daniel Victor".
 Delete this folder before the repo goes public (keep only the final video).
