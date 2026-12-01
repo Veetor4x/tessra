@@ -60,7 +60,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
   - [x] "Load demo data" → "Reload demo data" (secondary button) once loaded
   - [x] Auto-pick Confluence space: prefer a non-personal space
 - [x] Hold comment: drop the "Tessra:" prefix (the author name already says tessra)
-- [ ] Payment-run check (NICE 2)
+- [x] Payment-run check (NICE 2): `jira:globalPage` "Tessra payment run" (Apps menu, finance users); upload CSV or "Try demo payments"; blocks frozen / unknown supplier, never-verified account, change still on hold; headline "N payments blocked · $X protected"; access = can see watched project; audit entry per run; 5 tests — site click-through pending
 - [ ] Queue page + "Protected this quarter" counter (NICE 3)
 - [ ] Lock it down mode (NICE 4)
 - [ ] Parse forwarded emails (NICE 5)
@@ -82,7 +82,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 
 ### NICE (in order, only after MUST)
 1. [x] `rovo:mcp`
-2. [ ] Payment-run check
+2. [x] Payment-run check
 3. [ ] Queue/project page + counter
 4. [ ] Lock it down mode
 5. [ ] Parse forwarded emails

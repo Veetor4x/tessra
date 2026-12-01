@@ -15,6 +15,15 @@ modules:
       resolver:
         function: admin-resolver
 
+  # NICE 2: payment-run check, for the finance team (Apps menu), not admins.
+  jira:globalPage:
+    - key: tessra-payment-run
+      resource: payrun
+      render: native
+      title: Tessra payment run
+      resolver:
+        function: payrun-resolver
+
   # MUST 3: the Tessra card (Custom UI).
   jira:issuePanel:
     - key: tessra-card
@@ -113,6 +122,8 @@ modules:
       handler: index.adminResolver
     - key: card-resolver
       handler: index.cardResolver
+    - key: payrun-resolver
+      handler: index.payrunResolver
     - key: on-request-created
       handler: index.onRequestCreated
     - key: rovo-get-risk-report
@@ -127,6 +138,8 @@ resources:
     path: src/admin/index.tsx
   - key: card
     path: static/card/build
+  - key: payrun
+    path: src/payrun/index.tsx
   - key: prompts
     path: prompts
 
