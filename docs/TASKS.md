@@ -69,7 +69,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ### Dec 12–22
 - [~] Dec 1: fresh-site test on the demo site via `forge install` (CLI). Setup + demo flow on that site pending.
 - [x] Dec 1: production deploy (v2.0.0, Runs on Atlassian eligible)
-- [x] Sharing enabled in the developer console; install link saved in docs/SUBMISSION.md (link itself: TODO paste)
+- [x] Sharing enabled in the developer console; install link saved in docs/SUBMISSION.md
 - [x] Production + install link ✅: Jira and Confluence installed via the link on `tesssra-dev.atlassian.net` (Jira failed once, retry worked; judge note added)
 - [ ] Run the full demo on tesssra-dev (setup, demo data, both flows, proof pack, payment run)
 - [ ] Dec 13–14: feature freeze, README + setup instructions
