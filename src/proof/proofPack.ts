@@ -3,6 +3,7 @@
 import type { AuditEntry, Check, Supplier } from '../types';
 import { countryName, money } from '../rules/facts';
 import { maskAccounts } from '../rules/parse';
+import { localWithUtc } from '../rules/time';
 
 export interface ProofInput {
   check: Check;
@@ -13,6 +14,7 @@ export interface ProofInput {
   issueUrl: string | null;
   demoMode: boolean;
   now: string; // ISO
+  timeZone?: string | null; // the acting user's zone; UTC is always shown too
 }
 
 const esc = (s: string) =>
@@ -26,16 +28,16 @@ const OUTCOME: Record<Check['state'], string> = {
 };
 const VERDICT = { red: '🔴 Red: hold the money', amber: '🟡 Amber: check first', green: '🟢 Green' };
 
-const utc = (iso?: string | null) => (iso ? `${iso.slice(0, 16).replace('T', ' ')} UTC` : '-');
 
-export function proofTitle(check: Check, now: string): string {
+export function proofTitle(check: Check, now: string, timeZone?: string | null): string {
   const who = check.supplierName ?? 'Unknown supplier';
   const outcome = check.state === 'matched' ? 'Matched' : check.state === 'scam' ? 'Scam stopped' : 'Open';
   // Titles must be unique in a space: issue key + minute makes them so.
-  return `Tessra proof pack: ${check.issueKey} ${who} (${outcome}) ${utc(now)}`;
+  return `Tessra proof pack: ${check.issueKey} ${who} (${outcome}) ${localWithUtc(now, timeZone)}`;
 }
 
 export function proofBody(p: ProofInput): string {
+  const utc = (iso?: string | null) => localWithUtc(iso, p.timeZone);
   const { check, supplier } = p;
   const name = (id: string | null | undefined) => (id ? (id === 'tessra' ? 'Tessra' : p.names[id] ?? id) : '-');
   const before = supplier?.bankHistory.filter((b) => b.ibanLast4 !== check.facts.newAccountLast4).slice(-1)[0];

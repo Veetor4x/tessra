@@ -3,7 +3,7 @@ import { getCheck, saveCheck } from '../storage/checks';
 import { addVerifiedBank, freezeSupplier, getSupplier } from '../storage/suppliers';
 import { getSettings } from '../storage/settings';
 import { appendAudit, listAudit } from '../storage/audit';
-import { addInternalComment, addLabel, getUserNames, removeLabel } from '../atlassian/jira';
+import { addInternalComment, addLabel, getUserNames, getUserTimeZone, removeLabel } from '../atlassian/jira';
 import { allowedActions, applyAction, callScript, parseAction, WorkflowError } from '../card/workflow';
 import { outcomeComment } from '../rules/comment';
 import { shortReason } from '../rules/short';
@@ -147,6 +147,7 @@ resolver.define('act', async ({ payload, context }) =>
         next.approverId ? names[next.approverId] ?? 'someone' : null,
         next.calledAt,
         next.approvedAt,
+        await getUserTimeZone(me),
       );
       await tryStep('outcome comment', () => addInternalComment(issueKey, text));
       await tryStep('labels', async () => {
@@ -174,10 +175,11 @@ resolver.define('createProofPack', async ({ context }) =>
     const ids = [check.requesterId, check.callerId, check.approverId, me, ...audit.map((a) => a.actorId)];
     const names = await getUserNames(ids.filter((x): x is string => !!x && x !== 'tessra'));
     const now = new Date().toISOString();
+    const timeZone = await getUserTimeZone(me);
     const siteUrl = (context as Ctx).siteUrl;
     const url = await createPage(
       settings.confluenceSpaceId,
-      proofTitle(check, now),
+      proofTitle(check, now, timeZone),
       proofBody({
         check,
         supplier,
@@ -187,6 +189,7 @@ resolver.define('createProofPack', async ({ context }) =>
         issueUrl: siteUrl ? `${siteUrl}/browse/${issueKey}` : null,
         demoMode: settings.demoMode,
         now,
+        timeZone,
       }),
     );
     const next = { ...check, proofPackUrl: url, updatedAt: now };

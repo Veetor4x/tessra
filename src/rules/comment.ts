@@ -1,5 +1,6 @@
 // The short comment Tessra posts on a held request (pure, unit-tested). Masked details only.
 import type { Verdict } from '../types';
+import { localTimeWithUtc } from './time';
 
 const HEADLINE: Record<Verdict, string> = {
   red: "🔴 Hold the money: the halves don't match.",
@@ -17,7 +18,6 @@ export function holdComment(verdict: Verdict, reasons: string[], supplierName: s
   ].join('\n');
 }
 
-const time = (iso?: string | null) => (iso ? iso.slice(11, 16) + ' UTC' : '');
 
 /** Internal comment after the outcome. Names are display names. */
 export function outcomeComment(
@@ -28,7 +28,9 @@ export function outcomeComment(
   approver: string | null,
   calledAt?: string | null,
   approvedAt?: string | null,
+  timeZone?: string | null, // the acting user's zone; UTC is always shown too
 ): string {
+  const time = (iso?: string | null) => (iso ? localTimeWithUtc(iso, timeZone) : '');
   const who = supplierName ?? 'The supplier';
   if (state === 'scam') {
     return [

@@ -16,9 +16,9 @@ Business email compromise cost **$3.05B in 2025** ([FBI IC3 2025 Internet Crime 
 
 Confirm a scam and the supplier is frozen. The **payment-run check** blocks any payment to a frozen supplier, an unknown supplier, a never-verified account or a change still on hold. Account numbers are **masked to the last 4 digits** everywhere.
 
-| On hold | Check first | Matched |
-|---|---|---|
-| ![Tessra card: hold the money, the halves don't match](docs/img/card-hold.png) | ![Tessra card: check first, one quick call before anyone pays](docs/img/card-check.png) | ![Tessra card: matched, pay with confidence](docs/img/card-matched.png) |
+| On hold | Check first | Matched | Proof pack |
+|---|---|---|---|
+| ![Tessra card: hold the money, the halves don't match](docs/img/card-hold.png) | ![Tessra card: check first, one quick call before anyone pays](docs/img/card-check.png) | ![Tessra card: matched, pay with confidence](docs/img/card-matched.png) | ![Proof pack page in Confluence](docs/img/proof-pack.png) |
 
 ## Rovo
 - `rovo:agent` **Tessra**, which explains a flag in 2 sentences and gives the next safe step.
@@ -32,7 +32,7 @@ Tessra works fully **without** Rovo. Rules decide; Rovo only explains.
 - Atlassian Forge, **Runs on Atlassian**: data never leaves Atlassian, no external services, no tracking.
 - Trigger on issue created, Custom UI issue panel (React + Vite), UI Kit admin and payment-run pages.
 - Jira, Jira Service Management and Confluence REST APIs; Forge KVS storage.
-- TypeScript rules engine: pure functions, **128 tests** (Vitest).
+- TypeScript rules engine: pure functions, **139 tests** (Vitest).
 
 ## Architecture
 ```

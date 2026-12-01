@@ -119,3 +119,16 @@ export async function userCanSee(target: { issueKey?: string; projectKey?: strin
     return 'no';
   }
 }
+
+/** A user's time zone from their Atlassian profile (e.g. "Africa/Lagos"); null if hidden. */
+export async function getUserTimeZone(accountId: string): Promise<string | null> {
+  try {
+    const res = await api.asApp().requestJira(route`/rest/api/3/user?accountId=${accountId}`, {
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    return ((await res.json()) as { timeZone?: string }).timeZone ?? null;
+  } catch {
+    return null;
+  }
+}

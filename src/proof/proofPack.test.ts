@@ -59,4 +59,9 @@ describe('proof pack', () => {
   it('lists the audit trail oldest first', () => {
     expect(body.indexOf('check.created')).toBeLessThan(body.indexOf('call.recorded'));
   });
+  it("uses the creator's local time with UTC when known", () => {
+    const local = proofBody({ ...input, timeZone: 'Africa/Lagos' });
+    expect(local).toContain('<td>Alex · <code>2026-11-15 11:42 WAT (10:42 UTC)</code></td>');
+    expect(proofTitle(check, NOW, 'Africa/Lagos')).toBe('Tessra proof pack: FHD-2 Northwind Supplies (Scam stopped) 2026-11-15 12:10 WAT (11:10 UTC)');
+  });
 });
