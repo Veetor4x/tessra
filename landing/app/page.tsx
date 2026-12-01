@@ -4,6 +4,7 @@ import { Reveal } from '@/components/Reveal';
 
 const REPO = 'https://github.com/Veetor4x/tessra';
 const INSTALL = `${REPO}#install`;
+const DEMO = 'https://youtu.be/uxofXO8wTX0';
 const IC3 = 'https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf';
 const PRIVACY = 'https://gist.github.com/Veetor4x/aae0f6819a285a266e60d9b7dfecdc80';
 
@@ -44,7 +45,7 @@ export default function Page() {
                 <a href={INSTALL} className="border border-blue bg-blue px-5 py-3 font-medium text-white hover:bg-[#1f2ee0]">
                   install for jira
                 </a>
-                <a href="#" className="border border-ink px-5 py-3 font-medium hover:bg-ink hover:text-paper">
+                <a href={DEMO} target="_blank" rel="noopener noreferrer" className="border border-ink px-5 py-3 font-medium hover:bg-ink hover:text-paper">
                   watch the demo
                 </a>
               </div>

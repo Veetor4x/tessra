@@ -4,6 +4,8 @@
 
 Tessra stops supplier bank-detail-change fraud inside Jira Service Management. Built on Atlassian Forge with Rovo for Codegeist 2026.
 
+▶ **[Watch the 2-minute demo](https://youtu.be/uxofXO8wTX0)**
+
 ## The problem
 Business email compromise cost **$3.05B in 2025** ([FBI IC3 2025 Internet Crime Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf)). The classic move: an email that looks like it comes from a real supplier asks finance to pay the next invoice to a new bank account. The supplier is real. The invoice is real. Only the account changes, and the money goes to the scammer.
 

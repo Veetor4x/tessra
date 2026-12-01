@@ -99,7 +99,7 @@ Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph,
 - [ ] (a) "open the proof pack" doesn't open on mobile Safari (router.open from the issue panel). Fallback link exists only after a 5 s timeout; check what Safari does with the bridge call.
 - [ ] (b) Full-page Rovo on home.atlassian.com may resolve a different site than the one the user came from (Rovo context / cloudId). Demo: use Rovo from the Jira issue, not full page.
 - [ ] (c) After "Reload demo data", older requests lose their checks; Rovo then says it can't find the check. It should say "this request's check was reset" (keep a tombstone per issue key, or let reload keep old checks).
-- [ ] Before the repo goes public: delete `video/clips/` (raw recordings); keep only the final video.
+- [x] Before the repo goes public: delete `video/clips/` (raw recordings); keep only the final video.
 
 ## Fixed bugs
 - Dec 1: Rovo actions refused every request ("can't find FHD-1"). Logs: `Permission check returned 403`. Cause: Jira's bulk permission check (and user permission search) needs Administer Jira to check ANOTHER user, and the Forge app user isn't admin. Fix: read the issue/project as the invoking user (`asUser`), so Jira applies their own permissions; 403/404 → refuse; missing consent → "open the Tessra panel, click Allow access". 6 new tests.

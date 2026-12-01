@@ -2,6 +2,8 @@
 
 Devpost text is filled in later. This file keeps what judges need to install and test Tessra.
 
+Demo video (2 min): https://youtu.be/uxofXO8wTX0
+
 ## Install link (production)
 [Install Tessra](https://developer.atlassian.com/console/install/df844327-1807-4ab7-ad82-a9a155cf3e36?signature=AYABeGdbnz6raLTSPBSLdZ3I8tMAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBEIp3w9GRW%2FaIC63%2FAom%2BLgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDLJ6hjDcYYZv5jMX8gIBEIA7sFLbwygeKD%2FtSacsbmgxYHIde0apac8aT9fi9i9u%2BDqHPISL1ROopuxYNIazCUxQEcEmsqBZswHH5DkAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgFHbIr1dzAM3Z0iMkFdrdeeAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMPTENVrvU8SYUY0ZnAgEQgDtpSx1H2Kkj7bVcj5CE3qbj8tUJdB%2F5m%2BhyHz8ng1q%2FeAjW4mAqxfMTcI0kDSaOLdaownm2bL7EzMktMQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAb3mvcM2zXPJKFeVNZNjeuwAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwE1%2BlzSp1NOxVu6TUCARCAO8FuTJ6ncxmb91QiGL%2FJYtytiXmNJhtK6dpdeaABzGb687utoUt%2BAAjwAFq8qYTwibvgqfTvJfLWdCumAgAAAAAMAAAQAAAAAAAAAAAAAAAAAHAFC1xW4e0KQBqBmMJDx1D%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIEaRoM61wDSME8tGFACnnOL7iTin%2BcT2fhjAOla9T8YyPIQVC7lrDF7CXKWpxVeMgfnls0AbO0iCvINkJUg5QtOXU%3D&product=confluence&product=jira)
 
@@ -24,5 +26,6 @@ Verified Dec 1, 2026 on a fresh site (`tesssra-dev.atlassian.net`): Jira and Con
 Tessra works fully without Rovo. Rovo only explains.
 
 ## Links
+- Demo video (2 min): https://youtu.be/uxofXO8wTX0
 - Privacy: `PRIVACY.md` (also published as a public gist)
 - Code: https://github.com/Veetor4x/tessra (public at submission)
