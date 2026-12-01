@@ -90,7 +90,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 3. [ ] Queue/project page + counter
 4. [ ] Lock it down mode
 5. [ ] Parse forwarded emails
-6. [ ] Marketing landing page (optional)
+6. [x] Marketing landing page: `/landing` (Next.js 15 + Tailwind 4, static), deployed on Vercel; README rewritten
 
 ### CUT
 Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph, Marketplace, ERP connectors, dismissal-based tuning, Forge LLMs.
