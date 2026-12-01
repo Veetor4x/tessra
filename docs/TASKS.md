@@ -53,7 +53,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ### Dec 9–11: polish + NICE
 - [x] "Proof print" restyle (docs/STYLE.md): card (palette, lowercase sans headlines, mono reasons/labels, square, one blue primary, details collapsed, local short times, dark mode), pixel token with red seam (drifts apart on hold, snaps together with overshoot on matched, reduced-motion safe), setup page copy/steps, proof pack mono timestamps
 - [x] Card tweaks: short one-line reasons on the card (full sentences stay in proof pack + Rovo), 2x pixel token, no outer box (only the verdict keeps its 1px ink border)
-- [ ] DEV tag on the panel: shown by Jira for development installs; goes away with the production deploy (step 3)
+- [x] DEV tag on the panel: only on development installs; production (link) installs don't show it
 - [ ] Dark mode: blue #2B3BFF on ink is low contrast for the headline accent and link; decide whether to lighten blue in dark mode only
 - [ ] Setup page polish:
   - [x] "Tessra setup" heading appears twice at the top (page title + our Heading)
@@ -69,8 +69,9 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 ### Dec 12–22
 - [~] Dec 1: fresh-site test on the demo site via `forge install` (CLI). Setup + demo flow on that site pending.
 - [x] Dec 1: production deploy (v2.0.0, Runs on Atlassian eligible)
-- [ ] Enable Sharing in the developer console (by hand), copy the install link
-- [ ] Install via the link on `tesssra-dev.atlassian.net` (3 s's; JSM + Confluence present, empty) and run the full demo there, as judges will
+- [x] Sharing enabled in the developer console; install link saved in docs/SUBMISSION.md (link itself: TODO paste)
+- [x] Production + install link ✅: Jira and Confluence installed via the link on `tesssra-dev.atlassian.net` (Jira failed once, retry worked; judge note added)
+- [ ] Run the full demo on tesssra-dev (setup, demo data, both flows, proof pack, payment run)
 - [ ] Dec 13–14: feature freeze, README + setup instructions
 - [ ] Dec 15–20: bug fixes only
 - [ ] Dec 21: submit (Dec 22 = buffer)
@@ -110,6 +111,7 @@ Payroll guard, supplier secure link, monthly report, JSM Assets, Teamwork Graph,
 - Card, trigger, Rovo actions: skeleton stubs only (return placeholder data).
 
 ## Risks (section 13)
+- Jira install via the link failed once on a fresh site, then worked on retry (no app logs; Atlassian-side). Judge note says to retry.
 - Rovo Chat not available on tessra-dev (site from go.atlassian.com/cloud-dev): use the demo site for Rovo tests and the video. Judges' sites may lack Rovo Chat too, so the core must keep working without it (it does).
 - Labels: JSM request-type layouts may hide the Labels field, so judges may not see `tessra-hold` on the issue. Use JQL `labels = tessra-hold` or rely on the card.
 - Trigger events can take up to ~3 minutes to arrive; demo script must allow for it (or the card can offer "Check now").
