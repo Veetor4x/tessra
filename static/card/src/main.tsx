@@ -37,6 +37,7 @@ interface CardView {
     nextPaymentDate: string | null;
   };
   allowed: null | { call: boolean; approve: boolean; why: string | null };
+  shortReasons?: string[];
   proofSpace: string | null;
   script: string[];
   names: Record<string, string>;
@@ -259,7 +260,7 @@ function App() {
         </h2>
         {showReasons && check && check.reasons.length > 0 && (
           <ul className="reasons">
-            {check.reasons.slice(0, 3).map((r) => (
+            {(data.shortReasons?.length ? data.shortReasons : check.reasons).slice(0, 3).map((r) => (
               <li key={r}>— {r}</li>
             ))}
           </ul>
@@ -298,7 +299,7 @@ function App() {
             <details>
               <summary>original check</summary>
               <ul className="reasons">
-                {check.reasons.map((r) => (
+                {(data.shortReasons?.length ? data.shortReasons : check.reasons).map((r) => (
                   <li key={r}>— {r}</li>
                 ))}
               </ul>
@@ -396,7 +397,7 @@ function Token({ state }: { state?: State }) {
   });
   const mode = state === 'matched' ? 'together' : state ? 'apart' : 'rest';
   return (
-    <svg className={`token ${mode}`} viewBox="-1 0 11 9" width="30" height="24" aria-hidden="true" shapeRendering="crispEdges">
+    <svg className={`token ${mode}`} viewBox="-1 0 11 9" width="60" height="48" aria-hidden="true" shapeRendering="crispEdges">
       <path className="half left" d={left.join('')} />
       <path className="seam" d={seam.join('')} />
       <path className="half right" d={right.join('')} />

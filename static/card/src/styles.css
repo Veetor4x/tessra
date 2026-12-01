@@ -23,14 +23,14 @@ html[data-color-mode='dark'] {
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 13px/1.45 var(--sans); }
-.card { padding: 10px 8px 12px; display: grid; gap: 12px; }
+body { margin: 0; background: transparent; color: var(--fg); font: 13px/1.45 var(--sans); }
+.card { padding: 4px 0 12px; display: grid; gap: 12px; }
 p, ul, ol, dl { margin: 0; }
 button { font: inherit; }
 
 /* Top row: token, wordmark, tag, badge */
 .top { display: flex; align-items: center; gap: 8px; }
-.wordmark { font-weight: 500; letter-spacing: -0.04em; font-size: 16px; }
+.wordmark { font-weight: 500; letter-spacing: -0.04em; font-size: 18px; }
 .tag { font: 11px var(--mono); padding: 1px 5px; border: 1px dashed var(--grid); color: var(--muted); }
 .badge { margin-left: auto; font: 500 11px var(--mono); padding: 2px 7px; border-radius: 0; color: var(--paper); border: 1px solid transparent; }
 .badge-red { background: var(--red); }
@@ -39,7 +39,7 @@ button { font: inherit; }
 .badge-ink { background: transparent; color: var(--fg); border-color: var(--fg); }
 
 /* Hero: headline, reasons, one line, one primary action */
-.hero { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--fg); border-radius: 0; }
+.hero { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--fg); border-radius: 0; background: var(--bg); }
 .headline { margin: 0; font: 500 18px/1.2 var(--sans); letter-spacing: -0.04em; text-transform: lowercase; }
 .accent { color: var(--accent); }
 .reasons { list-style: none; padding: 0; display: grid; gap: 4px; font: 12px/1.4 var(--mono); }

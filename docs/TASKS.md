@@ -52,6 +52,7 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 
 ### Dec 9–11: polish + NICE
 - [x] "Proof print" restyle (docs/STYLE.md): card (palette, lowercase sans headlines, mono reasons/labels, square, one blue primary, details collapsed, local short times, dark mode), pixel token with red seam (drifts apart on hold, snaps together with overshoot on matched, reduced-motion safe), setup page copy/steps, proof pack mono timestamps
+- [x] Card tweaks: short one-line reasons on the card (full sentences stay in proof pack + Rovo), 2x pixel token, no outer box (only the verdict keeps its 1px ink border)
 - [ ] DEV tag on the panel: shown by Jira for development installs; goes away with the production deploy (step 3)
 - [ ] Dark mode: blue #2B3BFF on ink is low contrast for the headline accent and link; decide whether to lighten blue in dark mode only
 - [ ] Setup page polish:

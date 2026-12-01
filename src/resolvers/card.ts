@@ -6,6 +6,7 @@ import { appendAudit, listAudit } from '../storage/audit';
 import { addInternalComment, addLabel, getUserNames, removeLabel } from '../atlassian/jira';
 import { allowedActions, applyAction, callScript, parseAction, WorkflowError } from '../card/workflow';
 import { outcomeComment } from '../rules/comment';
+import { shortReason } from '../rules/short';
 import { money } from '../rules/facts';
 import { HOLD_LABEL, runCheck, tryStep } from '../triggers/runCheck';
 import { createPage } from '../atlassian/confluence';
@@ -75,6 +76,7 @@ async function view(issueKey: string, me: string, check: Check | null, scan: Sca
         }
       : null,
     allowed: check ? allowedActions(check, me, settings.demoMode) : null,
+    shortReasons: check ? check.reasons.map(shortReason) : [], // card only; full text stays for proof pack + Rovo
     proofSpace: settings.confluenceSpaceKey,
     script: check ? callScript(check.supplierName ?? 'the supplier', supplier?.phoneOnFile ?? '', check.facts.newAccountLast4) : [],
     names,
