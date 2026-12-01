@@ -16,9 +16,9 @@ Business email compromise cost **$3.05B in 2025** ([FBI IC3 2025 Internet Crime 
 
 Confirm a scam and the supplier is frozen. The **payment-run check** blocks any payment to a frozen supplier, an unknown supplier, a never-verified account or a change still on hold. Account numbers are **masked to the last 4 digits** everywhere.
 
-| On hold | Matched | Proof pack |
+| On hold | Check first | Matched |
 |---|---|---|
-| ![Card on hold](docs/img/card-hold.png) | ![Card matched](docs/img/card-matched.png) | ![Proof pack](docs/img/proof-pack.png) |
+| ![Tessra card: hold the money, the halves don't match](docs/img/card-hold.png) | ![Tessra card: check first, one quick call before anyone pays](docs/img/card-check.png) | ![Tessra card: matched, pay with confidence](docs/img/card-matched.png) |
 
 ## Rovo
 - `rovo:agent` **Tessra**, which explains a flag in 2 sentences and gives the next safe step.
