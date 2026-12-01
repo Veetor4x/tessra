@@ -51,13 +51,15 @@ Source of truth: `CLAUDE.md`. Legend: `[x]` done · `[~]` in progress · `[ ]` t
 - [x] `rovo:mcp` (NICE 1): same 3 actions as tools (external MCP clients need a site/org admin to enable them)
 
 ### Dec 9–11: polish + NICE
-- [ ] Motion + copy polish (respect `prefers-reduced-motion`)
+- [x] "Proof print" restyle (docs/STYLE.md): card (palette, lowercase sans headlines, mono reasons/labels, square, one blue primary, details collapsed, local short times, dark mode), pixel token with red seam (drifts apart on hold, snaps together with overshoot on matched, reduced-motion safe), setup page copy/steps, proof pack mono timestamps
+- [ ] DEV tag on the panel: shown by Jira for development installs; goes away with the production deploy (step 3)
+- [ ] Dark mode: blue #2B3BFF on ink is low contrast for the headline accent and link; decide whether to lighten blue in dark mode only
 - [ ] Setup page polish:
-  - [ ] "Tessra setup" heading appears twice at the top (page title + our Heading)
-  - [ ] Demo mode toggle: show "Demo mode" label right next to the toggle
-  - [ ] "Load demo data" → "Reload demo data" (secondary button) once loaded
-  - [ ] Auto-pick Confluence space: prefer a non-personal space
-- [ ] Hold comment: drop the "Tessra:" prefix (the author name already says tessra)
+  - [x] "Tessra setup" heading appears twice at the top (page title + our Heading)
+  - [x] Demo mode toggle: show "Demo mode" label right next to the toggle
+  - [x] "Load demo data" → "Reload demo data" (secondary button) once loaded
+  - [x] Auto-pick Confluence space: prefer a non-personal space
+- [x] Hold comment: drop the "Tessra:" prefix (the author name already says tessra)
 - [ ] Payment-run check (NICE 2)
 - [ ] Queue page + "Protected this quarter" counter (NICE 3)
 - [ ] Lock it down mode (NICE 4)

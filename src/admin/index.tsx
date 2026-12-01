@@ -142,12 +142,11 @@ const App = () => {
 
   return (
     <Stack space="space.200">
-      <Heading as="h1">Tessra setup</Heading>
-      <Text>Two halves. One truth. Then you pay.</Text>
+      <Text>two halves. one truth. then you pay.</Text>
 
       {setup.settings.demoMode && (
-        <SectionMessage appearance="warning" title="Demo mode is on">
-          <Text>One person may act as requester, caller and approver. Turn it off before real use.</Text>
+        <SectionMessage appearance="warning" title="demo mode is on">
+          <Text>One person may play requester, caller and approver. Turn it off before real use.</Text>
         </SectionMessage>
       )}
 
@@ -160,16 +159,22 @@ const App = () => {
       {/* Quick start */}
       <Box xcss={section}>
         <Stack space="space.100">
-          <Heading as="h2">Quick start</Heading>
+          <Heading as="h2">try it</Heading>
           <Text>
             {ready
-              ? 'All set. New bank-detail change requests in your project will be checked.'
-              : 'Want to try it first? Load two demo suppliers and turn on Demo mode.'}
+              ? 'All set. New bank-detail requests in your project are checked.'
+              : 'Two demo suppliers, two demo requests, demo mode on.'}
           </Text>
           <Inline>
-            <LoadingButton appearance={ready ? 'default' : 'primary'} isLoading={busy === 'demo'} onClick={loadDemo}>
-              Load demo data
-            </LoadingButton>
+            {setup.suppliers.length > 0 ? (
+              <LoadingButton appearance="default" isLoading={busy === 'demo'} onClick={loadDemo}>
+                Reload demo data
+              </LoadingButton>
+            ) : (
+              <LoadingButton appearance="primary" isLoading={busy === 'demo'} onClick={loadDemo}>
+                Load demo data
+              </LoadingButton>
+            )}
           </Inline>
         </Stack>
       </Box>
@@ -177,7 +182,7 @@ const App = () => {
       {/* Where to watch */}
       <Box xcss={section}>
         <Stack space="space.150">
-          <Heading as="h2">1. Where to watch</Heading>
+          <Heading as="h2">1. where to watch</Heading>
           {setup.serviceDesksError && <SectionMessage appearance="error" title="Projects unavailable"><Text>{setup.serviceDesksError}</Text></SectionMessage>}
           <Stack space="space.050">
             <Label labelFor="project">Jira Service Management project</Label>
@@ -206,7 +211,7 @@ const App = () => {
       {/* Proof packs */}
       <Box xcss={section}>
         <Stack space="space.150">
-          <Heading as="h2">2. Where to keep proof packs</Heading>
+          <Heading as="h2">2. proof packs</Heading>
           {setup.spacesError && <SectionMessage appearance="error" title="Confluence spaces unavailable"><Text>{setup.spacesError}</Text></SectionMessage>}
           <Stack space="space.050">
             <Label labelFor="space">Confluence space</Label>
@@ -228,7 +233,7 @@ const App = () => {
       {/* Mode */}
       <Box xcss={section}>
         <Stack space="space.150">
-          <Heading as="h2">3. How strict</Heading>
+          <Heading as="h2">3. strictness</Heading>
           <RadioGroup
             name="mode"
             value={draft.mode}
@@ -238,13 +243,16 @@ const App = () => {
             ]}
             onChange={(e) => update({ mode: e.target.value as Settings['mode'] })}
           />
-          <Toggle
-            id="demoMode"
-            label="Demo mode"
-            isChecked={draft.demoMode}
-            onChange={(e) => update({ demoMode: Boolean(e.target.checked) })}
-          />
-          <Text>Demo mode: one person may play every role. A banner shows on every card.</Text>
+          <Inline space="space.100" alignBlock="center">
+            <Toggle
+              id="demoMode"
+              label="Demo mode"
+              isChecked={draft.demoMode}
+              onChange={(e) => update({ demoMode: Boolean(e.target.checked) })}
+            />
+            <Label labelFor="demoMode">Demo mode</Label>
+          </Inline>
+          <Text>One person may play every role. Cards show a demo tag.</Text>
           <Inline>
             <LoadingButton appearance="primary" isLoading={busy === 'save'} onClick={save}>
               Save settings
@@ -256,7 +264,7 @@ const App = () => {
       {/* Suppliers */}
       <Box xcss={section}>
         <Stack space="space.150">
-          <Heading as="h2">4. Suppliers</Heading>
+          <Heading as="h2">4. suppliers</Heading>
           <Text>Upload a CSV with this header row (only the last 4 of each account are kept):</Text>
           <Text>{CSV_HEADER}</Text>
           <FilePicker label="Suppliers CSV" description="Max 500 rows, 1 MB" onChange={importCsv} />
@@ -294,7 +302,7 @@ const App = () => {
       {/* Audit */}
       <Box xcss={section}>
         <Stack space="space.100">
-          <Heading as="h2">Recent setup changes</Heading>
+          <Heading as="h2">recent changes</Heading>
           {setup.audit.length === 0 ? (
             <Text>No changes yet.</Text>
           ) : (

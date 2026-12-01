@@ -47,14 +47,14 @@ export function proofBody(p: ProofInput): string {
     row('Supplier', esc(check.supplierName ?? 'Not matched to a known supplier')),
     row('Outcome', `<strong>${esc(OUTCOME[check.state])}</strong>`),
     row('Tessra verdict', esc(VERDICT[check.verdict])),
-    row('New account', esc(`•••• ${check.facts.newAccountLast4 ?? '????'} ${check.facts.newBankCountry ? countryName(check.facts.newBankCountry) : ''}`)),
-    row('Account on file before', esc(before ? `•••• ${before.ibanLast4} ${countryName(before.country)}` : '-')),
+    row('New account', '<code>' + esc(`•••• ${check.facts.newAccountLast4 ?? '????'} ${check.facts.newBankCountry ? countryName(check.facts.newBankCountry) : ''}`) + '</code>'),
+    row('Account on file before', before ? `<code>${esc(`•••• ${before.ibanLast4} ${countryName(before.country)}`)}</code>` : '-'),
     row('Next payment', esc(supplier?.nextPaymentAmount != null ? `${money(supplier.nextPaymentAmount, supplier.currency)} on ${supplier.nextPaymentDate ?? '-'}` : '-')),
     row('Sent from', esc(check.facts.senderEmail ?? '-')),
     row('Reply-To', esc(check.facts.replyToEmail ?? '-')),
     row('Requested by', esc(name(check.requesterId))),
-    row('Called by', esc(`${name(check.callerId)} · ${utc(check.calledAt)}`)),
-    row('Approved by', esc(check.state === 'scam' ? 'Not needed (scam)' : `${name(check.approverId)} · ${utc(check.approvedAt)}`)),
+    row('Called by', `${esc(name(check.callerId))} · <code>${esc(utc(check.calledAt))}</code>`),
+    row('Approved by', check.state === 'scam' ? esc('Not needed (scam)') : `${esc(name(check.approverId))} · <code>${esc(utc(check.approvedAt))}</code>`),
     row('Demo mode', esc(p.demoMode ? 'On (one person may play every role)' : 'Off (separation of duties enforced)')),
   ].join('');
 
@@ -64,7 +64,7 @@ export function proofBody(p: ProofInput): string {
 
   const trail = [...p.audit]
     .sort((a, b) => a.at.localeCompare(b.at))
-    .map((a) => `<tr><td>${esc(utc(a.at))}</td><td>${esc(name(a.actorId))}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`)
+    .map((a) => `<tr><td><code>${esc(utc(a.at))}</code></td><td>${esc(name(a.actorId))}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`)
     .join('');
 
   return [

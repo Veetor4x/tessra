@@ -146,9 +146,12 @@ resolver.define('loadDemoData', async ({ context }) =>
     }
     if (!settings.confluenceSpaceKey) {
       const spaces = await orEmpty(listSpaces, 'spaces');
-      if (spaces.items.length === 1) {
-        settings.confluenceSpaceKey = spaces.items[0].key;
-        settings.confluenceSpaceId = spaces.items[0].id;
+      // Prefer the only team space; personal spaces are a last resort.
+      const team = spaces.items.filter((sp) => sp.type !== 'personal');
+      const pick = team.length === 1 ? team[0] : team.length === 0 && spaces.items.length === 1 ? spaces.items[0] : null;
+      if (pick) {
+        settings.confluenceSpaceKey = pick.key;
+        settings.confluenceSpaceId = pick.id;
       }
     }
     await saveSettings(settings);

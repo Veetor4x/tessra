@@ -44,7 +44,7 @@ describe('proof pack', () => {
     expect(body).toContain('Scam stopped');
     expect(body).toContain('•••• 2874 Poland (PL)');
     expect(body).toContain('•••• 4821 United States (US)');
-    expect(body).toContain('<td>Alex · 2026-11-15 10:42 UTC</td>');
+    expect(body).toContain('<td>Alex · <code>2026-11-15 10:42 UTC</code></td>');
     expect(body).toContain('Not needed (scam)');
     expect(body).toContain('<a href="https://site.example/browse/FHD-2">FHD-2</a>');
   });

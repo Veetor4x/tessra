@@ -10,7 +10,7 @@ const HEADLINE: Record<Verdict, string> = {
 export function holdComment(verdict: Verdict, reasons: string[], supplierName: string | null): string {
   const who = supplierName ?? 'the supplier';
   return [
-    `Tessra: ${HEADLINE[verdict]}`,
+    HEADLINE[verdict],
     ...reasons.map((r) => `- ${r}`),
     '',
     `Your move: call ${who} on the number on file (not one from this request). Open the Tessra panel on this request to record the call.`,
