@@ -16,7 +16,10 @@
 
 html { background: var(--color-paper); color: var(--color-ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-.headline { font-weight: 500; letter-spacing: -0.04em; text-transform: lowercase; }
+/* In a layer so Tailwind utilities (e.g. normal-case) can override it. */
+@layer components {
+  .headline { font-weight: 500; letter-spacing: -0.04em; text-transform: lowercase; }
+}
 
 /* Dashed grid: SVG pattern, so the lines are truly dashed. */
 .dash-grid {
